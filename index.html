@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dilfiraz &amp; Umit — Our Engagement</title>
+<meta name="description" content="Photos and videos from Dilfiraz and Umit's engagement.">
+<meta property="og:title" content="Dilfiraz & Umit — Our Engagement">
+<meta property="og:description" content="Photos and videos from our engagement.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf6f1;
+    --ink: #2b2522;
+    --muted: #8a7d74;
+    --accent: #b08d57;
+    --line: #e7ddd2;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Jost', system-ui, sans-serif;
+    font-weight: 300;
+    line-height: 1.6;
+  }
+
+  /* Hero */
+  .hero {
+    min-height: 78vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 64px 24px;
+    position: relative;
+  }
+  .eyebrow {
+    letter-spacing: .32em;
+    text-transform: uppercase;
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 500;
+  }
+  h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 400;
+    font-size: clamp(56px, 11vw, 128px);
+    line-height: 1;
+    margin: 28px 0 20px;
+  }
+  h1 .amp {
+    font-style: italic;
+    color: var(--accent);
+    display: block;
+    font-size: .55em;
+    margin: 6px 0;
+  }
+  .date {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 22px;
+    color: var(--muted);
+  }
+  .divider {
+    width: 1px;
+    height: 64px;
+    background: var(--accent);
+    margin-top: 40px;
+    opacity: .6;
+  }
+  .scroll {
+    margin-top: 16px;
+    font-size: 12px;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  /* Gallery */
+  .gallery-section { max-width: 1280px; margin: 0 auto; padding: 0 20px 96px; }
+  .gallery-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: space-between;
+    align-items: end;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 16px;
+    margin-bottom: 28px;
+  }
+  h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 400;
+    font-size: 40px;
+  }
+  .filters { display: flex; gap: 8px; }
+  .filters button {
+    background: none;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    padding: 8px 18px;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .filters button.active, .filters button:hover {
+    border-color: var(--accent);
+    color: var(--ink);
+    background: #fff;
+  }
+
+  .grid { columns: 3 300px; column-gap: 14px; }
+  .item {
+    break-inside: avoid;
+    margin-bottom: 14px;
+    position: relative;
+    cursor: zoom-in;
+    overflow: hidden;
+    border-radius: 4px;
+    background: var(--line);
+  }
+  .item img, .item video {
+    width: 100%;
+    display: block;
+    transition: transform .5s ease;
+  }
+  .item:hover img, .item:hover video { transform: scale(1.03); }
+  .item .play {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+  }
+  .item .play span {
+    width: 58px; height: 58px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.85);
+    display: grid;
+    place-items: center;
+  }
+  .item .play span::after {
+    content: "";
+    border-left: 16px solid var(--ink);
+    border-top: 10px solid transparent;
+    border-bottom: 10px solid transparent;
+    margin-left: 4px;
+  }
+
+  .empty {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--muted);
+  }
+  .empty p:first-child {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 28px;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+
+  /* Lightbox */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(20,16,14,.95);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox .stage {
+    max-width: 92vw;
+    max-height: 86vh;
+    display: flex;
+  }
+  .lightbox img, .lightbox video {
+    max-width: 92vw;
+    max-height: 86vh;
+    object-fit: contain;
+  }
+  .lb-btn {
+    position: absolute;
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 36px;
+    cursor: pointer;
+    padding: 16px;
+    opacity: .75;
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+  }
+  .lb-btn:hover { opacity: 1; }
+  .lb-close { top: 8px; right: 12px; }
+  .lb-prev { left: 8px; top: 50%; transform: translateY(-50%); }
+  .lb-next { right: 8px; top: 50%; transform: translateY(-50%); }
+  .lb-bar {
+    position: absolute;
+    bottom: 16px;
+    left: 0; right: 0;
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    color: rgba(255,255,255,.7);
+    font-size: 13px;
+    letter-spacing: .08em;
+  }
+  .lb-bar a { color: rgba(255,255,255,.85); }
+
+  footer {
+    text-align: center;
+    padding: 48px 20px 64px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 14px;
+  }
+  footer .names {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 24px;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  @media (max-width: 600px) {
+    .grid { columns: 2 140px; column-gap: 8px; }
+    .item { margin-bottom: 8px; }
+    .lb-prev, .lb-next { font-size: 28px; padding: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <p class="eyebrow">We're engaged</p>
+  <h1>Dilfiraz<span class="amp">&amp;</span>Umit</h1>
+  <p class="date" id="date"></p>
+  <div class="divider"></div>
+  <a class="scroll" href="#gallery">See the photos</a>
+</header>
+
+<main class="gallery-section" id="gallery">
+  <div class="gallery-head">
+    <h2>Our moments</h2>
+    <div class="filters" role="tablist">
+      <button class="active" data-filter="all">All</button>
+      <button data-filter="image">Photos</button>
+      <button data-filter="video">Videos</button>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden>
+    <p>Photos are on their way</p>
+    <p>Check back soon.</p>
+  </div>
+</main>
+
+<footer>
+  <p class="names">Dilfiraz &amp; Umit</p>
+  <p>Thank you for celebrating with us.</p>
+</footer>
+
+<div class="lightbox" id="lightbox" aria-hidden="true">
+  <button class="lb-btn lb-close" aria-label="Close">&times;</button>
+  <button class="lb-btn lb-prev" aria-label="Previous">&#8249;</button>
+  <div class="stage" id="stage"></div>
+  <button class="lb-btn lb-next" aria-label="Next">&#8250;</button>
+  <div class="lb-bar"><span id="counter"></span><a id="download" download>Download</a></div>
+</div>
+
+<script>
+  // ---- Settings you can change ----
+  const SETTINGS = {
+    date: "December 2026",          // shown under your names
+    githubUser: "Umo86",
+    githubRepo: "dilfiraz-umit",
+    branch: "main",
+    mediaFolder: "media"
+  };
+  // ---------------------------------
+
+  document.getElementById('date').textContent = SETTINGS.date;
+
+  const IMAGE_EXT = ['jpg','jpeg','png','gif','webp','avif','heic'];
+  const VIDEO_EXT = ['mp4','webm','mov','m4v'];
+  const typeOf = name => {
+    const ext = name.split('.').pop().toLowerCase();
+    if (IMAGE_EXT.includes(ext)) return 'image';
+    if (VIDEO_EXT.includes(ext)) return 'video';
+    return null;
+  };
+
+  let media = [];
+  let visible = [];
+  let current = 0;
+
+  // 1) Try media.json (works on any host). 2) Otherwise list the media folder via GitHub.
+  async function loadMedia() {
+    try {
+      const res = await fetch('media.json', { cache: 'no-store' });
+      if (res.ok) {
+        const list = await res.json();
+        if (Array.isArray(list) && list.length) {
+          return list.map(f => typeof f === 'string' ? { src: SETTINGS.mediaFolder + '/' + f, name: f } : f)
+                     .map(f => ({ ...f, type: f.type || typeOf(f.name || f.src) }))
+                     .filter(f => f.type);
+        }
+      }
+    } catch (e) {}
+
+    try {
+      const url = `https://api.github.com/repos/${SETTINGS.githubUser}/${SETTINGS.githubRepo}/contents/${SETTINGS.mediaFolder}?ref=${SETTINGS.branch}`;
+      const res = await fetch(url);
+      if (res.ok) {
+        const files = await res.json();
+        return files
+          .filter(f => f.type === 'file' && typeOf(f.name))
+          .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
+          .map(f => ({ src: SETTINGS.mediaFolder + '/' + encodeURIComponent(f.name), name: f.name, type: typeOf(f.name) }));
+      }
+    } catch (e) {}
+    return [];
+  }
+
+  function render(filter) {
+    const grid = document.getElementById('grid');
+    grid.innerHTML = '';
+    visible = media.filter(m => filter === 'all' || m.type === filter);
+    document.getElementById('empty').hidden = visible.length > 0;
+
+    visible.forEach((m, i) => {
+      const el = document.createElement('div');
+      el.className = 'item';
+      if (m.type === 'image') {
+        el.innerHTML = `<img src="${m.src}" alt="" loading="lazy">`;
+      } else {
+        el.innerHTML = `<video src="${m.src}#t=0.1" muted playsinline preload="metadata"></video><div class="play"><span></span></div>`;
+      }
+      el.addEventListener('click', () => openLightbox(i));
+      grid.appendChild(el);
+    });
+  }
+
+  const lb = document.getElementById('lightbox');
+  const stage = document.getElementById('stage');
+
+  function showItem() {
+    const m = visible[current];
+    stage.innerHTML = m.type === 'image'
+      ? `<img src="${m.src}" alt="">`
+      : `<video src="${m.src}" controls autoplay playsinline></video>`;
+    document.getElementById('counter').textContent = `${current + 1} / ${visible.length}`;
+    const dl = document.getElementById('download');
+    dl.href = m.src;
+    dl.setAttribute('download', m.name || '');
+  }
+  function openLightbox(i) {
+    current = i;
+    showItem();
+    lb.classList.add('open');
+    lb.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLightbox() {
+    lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true');
+    stage.innerHTML = '';
+    document.body.style.overflow = '';
+  }
+  const step = d => { current = (current + d + visible.length) % visible.length; showItem(); };
+
+  lb.querySelector('.lb-close').onclick = closeLightbox;
+  lb.querySelector('.lb-prev').onclick = () => step(-1);
+  lb.querySelector('.lb-next').onclick = () => step(1);
+  lb.addEventListener('click', e => { if (e.target === lb) closeLightbox(); });
+  document.addEventListener('keydown', e => {
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') step(-1);
+    if (e.key === 'ArrowRight') step(1);
+  });
+
+  // Swipe on phones
+  let touchX = null;
+  lb.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener('touchend', e => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
+    touchX = null;
+  });
+
+  document.querySelectorAll('.filters button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filters button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      render(btn.dataset.filter);
+    });
+  });
+
+  loadMedia().then(list => { media = list; render('all'); });
+</script>
+</body>
+</html>

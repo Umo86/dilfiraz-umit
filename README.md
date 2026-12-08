@@ -16,7 +16,15 @@ The gallery picks them up automatically and shows them in file-name order, so to
 
 Open `index.html` and edit the `SETTINGS` block near the bottom (the date shown under the names), or the text in the header and footer.
 
-## Going live
+## Hosting (Cloudflare Pages)
 
-Settings → Pages → Source: **Deploy from a branch** → Branch: `main`, folder `/ (root)` → Save.
-The site will be at https://umo86.github.io/dilfiraz-umit/ and you can point a custom domain (e.g. umitanddil.com) at it from the same page.
+Cloudflare dashboard → Workers & Pages → Create → Pages → Connect to Git → pick `Umo86/dilfiraz-umit`, then:
+
+- Production branch: `main`
+- Framework preset: None
+- Build command: `node build-media.js`
+- Build output directory: `/`
+
+Every upload to the `media` folder triggers a redeploy (about a minute). Add a custom domain under the project's **Custom domains** tab.
+
+Cloudflare Pages also caps each file at 25 MB, so compress long videos first.

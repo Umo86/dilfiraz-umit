@@ -31,7 +31,7 @@ Cloudflare Pages also caps each file at 25 MB, so compress long videos first.
 
 ## Guest uploads
 
-Guests can add their own photos and videos (any size) at `/upload`. Their files go into the Cloudflare R2 bucket `dilfiraz-umit-media` and appear in the gallery straight away.
+Anyone can add photos and videos (any size) at `/upload`. They appear under **Family Photos**; files you put in the `media` folder appear under **Professional Photos**. Guest files go into the Cloudflare R2 bucket `dilfiraz-umit-media` and appear in the gallery straight away.
 
 **One-time setup:** Cloudflare dashboard → Workers & Pages → this project → Settings → Bindings → Add → R2 bucket. Variable name `MEDIA_BUCKET`, bucket `dilfiraz-umit-media`. Then redeploy (Deployments → ⋯ → Retry deployment).
 

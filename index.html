@@ -235,6 +235,20 @@
   nav a.share { color: var(--gold); }
   nav a.share:hover { color: var(--ink); }
 
+  .films + .photos { margin-top: 20px; }
+  .photo { position: relative; }
+  .photo video { width: 100%; display: block; }
+  .play.small { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+  .play.small span { width: 52px; height: 52px; border: 1px solid rgba(255,255,255,.85); border-radius: 50%; display: grid; place-items: center; background: rgba(0,0,0,.18); }
+  .play.small span::after { content: ""; border-left: 12px solid #fff; border-top: 8px solid transparent; border-bottom: 8px solid transparent; margin-left: 3px; }
+  .photo .by {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 24px 12px 10px;
+    background: linear-gradient(transparent, rgba(0,0,0,.45)); color: #fff;
+    font-size: 12px; letter-spacing: .08em; opacity: 0; transition: opacity .3s;
+  }
+  .photo:hover .by { opacity: 1; }
+  @media (hover: none) { .photo .by { opacity: 1; } }
+
   /* ---------- Share CTA ---------- */
   .cta { text-align: center; padding-top: 88px; }
   .cta .kicker-dark { font-size: 12px; letter-spacing: .38em; text-transform: uppercase; color: var(--gold); }
@@ -323,37 +337,39 @@
     <h1 class="names">Dilfiraz<em>&amp;</em>Umit</h1>
     <p class="date">06 · 12 · 2026</p>
   </div>
-  <a class="scroll-cue" href="#films">Scroll<span></span></a>
+  <a class="scroll-cue" href="#professional">Scroll<span></span></a>
 </header>
 
 <nav>
   <div class="inner">
     <div class="mark">D &amp; U</div>
     <div class="links">
-      <a href="#films" id="navFilms">Films</a>
-      <a href="#photos">Photos</a>
+      <a href="#professional">Professional</a>
+      <a href="#family">Family</a>
       <a href="/upload" class="share">Share yours</a>
     </div>
   </div>
 </nav>
 
-<section id="films">
+<section id="professional">
   <div class="section-head">
     <div class="num">I</div>
-    <h2>The Films</h2>
-    <p>Moments in motion</p>
+    <h2>Professional Photos</h2>
+    <p>Profesyonel fotoğraflar · 6 December 2026</p>
   </div>
-  <div class="films" id="filmGrid"></div>
+  <div class="films" id="proFilms"></div>
+  <div class="photos" id="proPhotos"></div>
+  <p class="empty" id="proEmpty" hidden>The professional photos are on their way.</p>
 </section>
 
-<section id="photos">
+<section id="family">
   <div class="section-head">
-    <div class="num" id="photoNum">II</div>
-    <h2>The Photographs</h2>
-    <p>6 December 2026</p>
+    <div class="num">II</div>
+    <h2>Family Photos</h2>
+    <p>Aile fotoğrafları · shared by our family &amp; friends</p>
   </div>
-  <div class="photos" id="photoGrid"></div>
-  <p class="empty" id="empty" hidden>Photos are on their way.</p>
+  <div class="photos" id="famGrid"></div>
+  <p class="empty" id="famEmpty" hidden>Be the first to share a photo.</p>
 </section>
 
 <section class="cta">
@@ -383,9 +399,9 @@
   const IMAGE = /\.(jpe?g|png|gif|webp|avif|heic)$/i;
   const VIDEO = /\.(mp4|webm|mov|m4v)$/i;
 
-  let photos = [], films = [], group = [], idx = 0;
-  // Each item: { url, name }
-  const src = item => item.url;
+  let group = [], idx = 0;
+  const groups = { proFilms: [], proPhotos: [], family: [] };
+  const typeOf = n => IMAGE.test(n) ? 'image' : VIDEO.test(n) ? 'video' : null;
 
   async function load() {
     let ours = [], guests = [];
@@ -404,67 +420,75 @@
       document.getElementById('hero').classList.add('has-cover');
     }
 
-    const all = [
-      ...ours.filter(f => f !== cover).map(f => ({ url: `${MEDIA_FOLDER}/${encodeURIComponent(f)}`, name: f })),
-      ...guests.map(g => ({ url: '/r2/' + g.key.split('/').map(encodeURIComponent).join('/'), name: g.key.split('/').pop().replace(/^\d+-[a-z0-9]+-/, '') }))
-    ];
-    photos = all.filter(f => IMAGE.test(f.name));
-    films  = all.filter(f => VIDEO.test(f.name));
+    const pro = ours.filter(f => f !== cover)
+      .map(f => ({ url: `${MEDIA_FOLDER}/${encodeURIComponent(f)}`, name: f, type: typeOf(f) }))
+      .filter(x => x.type);
+    groups.proFilms = pro.filter(x => x.type === 'video');
+    groups.proPhotos = pro.filter(x => x.type === 'image');
+    groups.family = guests.map(g => {
+      const name = g.key.split('/').pop().replace(/^\d+-[a-z0-9]+-/, '');
+      return { url: '/r2/' + g.key.split('/').map(encodeURIComponent).join('/'), name, type: typeOf(name), by: g.by };
+    }).filter(x => x.type).reverse(); // newest first
     render();
   }
 
-  function render() {
-    // Films
-    const filmGrid = document.getElementById('filmGrid');
-    if (!films.length) {
-      document.getElementById('films').remove();
-      document.getElementById('navFilms').remove();
-      document.querySelector('.scroll-cue').href = '#photos';
-      document.getElementById('photoNum').textContent = 'I';
-    } else {
-      films.forEach((f, i) => {
-        const el = document.createElement('div');
-        el.className = 'film';
-        el.innerHTML = `<video src="${src(f)}#t=0.5" muted playsinline preload="metadata"></video><div class="play"><span></span></div>`;
-        el.onclick = () => open('video', i);
-        filmGrid.appendChild(el);
-      });
-    }
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { rootMargin: '0px 0px -40px 0px' });
 
-    // Photos
-    const photoGrid = document.getElementById('photoGrid');
-    document.getElementById('empty').hidden = photos.length > 0;
-    const io = new IntersectionObserver(entries => {
-      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-    }, { rootMargin: '0px 0px -40px 0px' });
-    photos.forEach((f, i) => {
-      const el = document.createElement('div');
+  function tile(item, groupName, i, asFilm) {
+    const el = document.createElement('div');
+    if (asFilm) {
+      el.className = 'film';
+      el.innerHTML = `<video src="${item.url}#t=0.5" muted playsinline preload="metadata"></video><div class="play"><span></span></div>`;
+    } else {
       el.className = 'photo';
-      el.innerHTML = `<img src="${src(f)}" alt="" loading="lazy">`;
-      el.onclick = () => open('image', i);
-      photoGrid.appendChild(el);
+      el.innerHTML = item.type === 'image'
+        ? `<img src="${item.url}" alt="" loading="lazy">`
+        : `<video src="${item.url}#t=0.5" muted playsinline preload="metadata"></video><div class="play small"><span></span></div>`;
+      if (item.by) {
+        const c = document.createElement('div');
+        c.className = 'by';
+        c.textContent = item.by;
+        el.appendChild(c);
+      }
       io.observe(el);
-    });
+    }
+    el.onclick = () => open(groupName, i);
+    return el;
+  }
+
+  function render() {
+    const pf = document.getElementById('proFilms');
+    groups.proFilms.forEach((x, i) => pf.appendChild(tile(x, 'proFilms', i, true)));
+    if (!groups.proFilms.length) pf.remove();
+
+    const pp = document.getElementById('proPhotos');
+    groups.proPhotos.forEach((x, i) => pp.appendChild(tile(x, 'proPhotos', i)));
+    document.getElementById('proEmpty').hidden = groups.proFilms.length + groups.proPhotos.length > 0;
+
+    const fg = document.getElementById('famGrid');
+    groups.family.forEach((x, i) => fg.appendChild(tile(x, 'family', i)));
+    document.getElementById('famEmpty').hidden = groups.family.length > 0;
   }
 
   // Lightbox
   const lb = document.getElementById('lightbox');
   const stage = document.getElementById('stage');
-  let type = 'image';
 
   function show() {
     const f = group[idx];
-    stage.innerHTML = type === 'image'
-      ? `<img src="${src(f)}" alt="">`
-      : `<video src="${src(f)}" controls autoplay playsinline></video>`;
+    stage.innerHTML = f.type === 'image'
+      ? `<img src="${f.url}" alt="">`
+      : `<video src="${f.url}" controls autoplay playsinline></video>`;
     document.getElementById('counter').textContent = `${idx + 1} / ${group.length}`;
     const dl = document.getElementById('download');
-    dl.href = src(f);
+    dl.href = f.url;
     dl.setAttribute('download', f.name);
     lb.querySelector('.lb-prev').style.display = lb.querySelector('.lb-next').style.display = group.length > 1 ? '' : 'none';
   }
-  function open(t, i) {
-    type = t; group = t === 'image' ? photos : films; idx = i;
+  function open(g, i) {
+    group = groups[g]; idx = i;
     show();
     lb.classList.add('open');
     lb.setAttribute('aria-hidden', 'false');

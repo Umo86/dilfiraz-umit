@@ -232,6 +232,20 @@
     font-size: 22px;
   }
 
+  nav a.share { color: var(--gold); }
+  nav a.share:hover { color: var(--ink); }
+
+  /* ---------- Share CTA ---------- */
+  .cta { text-align: center; padding-top: 88px; }
+  .cta .kicker-dark { font-size: 12px; letter-spacing: .38em; text-transform: uppercase; color: var(--gold); }
+  .cta h3 { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: clamp(36px, 5vw, 52px); margin: 12px 0 6px; }
+  .cta .sub { color: var(--muted); font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 19px; }
+  .cta-btn {
+    display: inline-block; margin-top: 28px; padding: 15px 44px; background: var(--dark); color: #f3ece3;
+    text-decoration: none; font-size: 12px; letter-spacing: .3em; text-transform: uppercase; border-radius: 2px; transition: background .2s;
+  }
+  .cta-btn:hover { background: #3a302a; }
+
   /* ---------- Footer ---------- */
   footer {
     margin-top: 96px;
@@ -318,6 +332,7 @@
     <div class="links">
       <a href="#films" id="navFilms">Films</a>
       <a href="#photos">Photos</a>
+      <a href="/upload" class="share">Share yours</a>
     </div>
   </div>
 </nav>
@@ -341,6 +356,13 @@
   <p class="empty" id="empty" hidden>Photos are on their way.</p>
 </section>
 
+<section class="cta">
+  <p class="kicker-dark">Were you there?</p>
+  <h3>Share your photos &amp; videos</h3>
+  <p class="sub">Fotoğraflarınızı bizimle paylaşın</p>
+  <a class="cta-btn" href="/upload">Upload</a>
+</section>
+
 <footer>
   <div class="big">Dilfiraz <em>&amp;</em> Umit</div>
   <p>Thank you for celebrating with us · Bizimle kutladığınız için teşekkürler</p>
@@ -362,23 +384,32 @@
   const VIDEO = /\.(mp4|webm|mov|m4v)$/i;
 
   let photos = [], films = [], group = [], idx = 0;
-  const src = name => `${MEDIA_FOLDER}/${encodeURIComponent(name)}`;
+  // Each item: { url, name }
+  const src = item => item.url;
 
   async function load() {
-    let files = [];
+    let ours = [], guests = [];
     try {
       const r = await fetch('media.json', { cache: 'no-store' });
-      if (r.ok) files = await r.json();
+      if (r.ok) ours = await r.json();
+    } catch (e) {}
+    try {
+      const r = await fetch('/api/media', { cache: 'no-store' });
+      if (r.ok) guests = await r.json();
     } catch (e) {}
 
-    const cover = files.find(f => COVER_NAMES.includes(f.toLowerCase()));
+    const cover = ours.find(f => COVER_NAMES.includes(f.toLowerCase()));
     if (cover) {
-      document.getElementById('heroBg').style.backgroundImage = `url("${src(cover)}")`;
+      document.getElementById('heroBg').style.backgroundImage = `url("${MEDIA_FOLDER}/${encodeURIComponent(cover)}")`;
       document.getElementById('hero').classList.add('has-cover');
     }
 
-    photos = files.filter(f => IMAGE.test(f) && f !== cover);
-    films  = files.filter(f => VIDEO.test(f));
+    const all = [
+      ...ours.filter(f => f !== cover).map(f => ({ url: `${MEDIA_FOLDER}/${encodeURIComponent(f)}`, name: f })),
+      ...guests.map(g => ({ url: '/r2/' + g.key.split('/').map(encodeURIComponent).join('/'), name: g.key.split('/').pop().replace(/^\d+-[a-z0-9]+-/, '') }))
+    ];
+    photos = all.filter(f => IMAGE.test(f.name));
+    films  = all.filter(f => VIDEO.test(f.name));
     render();
   }
 
@@ -429,7 +460,7 @@
     document.getElementById('counter').textContent = `${idx + 1} / ${group.length}`;
     const dl = document.getElementById('download');
     dl.href = src(f);
-    dl.setAttribute('download', f);
+    dl.setAttribute('download', f.name);
     lb.querySelector('.lb-prev').style.display = lb.querySelector('.lb-next').style.display = group.length > 1 ? '' : 'none';
   }
   function open(t, i) {

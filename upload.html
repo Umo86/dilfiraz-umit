@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Share your photos · Dilfiraz &amp; Umit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#f7f3ee; --ink:#221d1a; --muted:#8c8079; --gold:#a8875a; --line:#e4dbd1; --dark:#16120f; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: 'Jost', system-ui, sans-serif; font-weight: 300; -webkit-font-smoothing: antialiased; min-height: 100svh; }
+  .wrap { max-width: 620px; margin: 0 auto; padding: 56px 24px 80px; }
+  .back { color: var(--muted); text-decoration: none; font-size: 12px; letter-spacing: .22em; text-transform: uppercase; }
+  .back:hover { color: var(--ink); }
+  header { text-align: center; margin: 48px 0 40px; }
+  .kicker { font-size: 12px; letter-spacing: .38em; text-transform: uppercase; color: var(--gold); }
+  h1 { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: clamp(44px, 9vw, 64px); line-height: 1.05; margin: 16px 0 12px; }
+  header p { color: var(--muted); font-size: 15px; line-height: 1.6; }
+  header p .tr { display: block; font-style: italic; font-family: 'Cormorant Garamond', serif; font-size: 18px; margin-top: 4px; }
+
+  label.field { display: block; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  input[type=text] {
+    width: 100%; padding: 14px 16px; border: 1px solid var(--line); background: #fff;
+    font: inherit; font-size: 16px; color: var(--ink); border-radius: 2px; outline: none; margin-bottom: 24px;
+  }
+  input[type=text]:focus { border-color: var(--gold); }
+
+  .drop {
+    display: block;
+    border: 1px dashed #cdbfb1; background: #fff; border-radius: 2px; padding: 48px 24px; text-align: center;
+    cursor: pointer; transition: border-color .2s, background .2s;
+  }
+  .drop.over, .drop:hover { border-color: var(--gold); background: #fffdf9; }
+  .drop .big { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-style: italic; }
+  .drop .small { color: var(--muted); font-size: 14px; margin-top: 6px; }
+  .drop input { display: none; }
+
+  .list { margin-top: 24px; display: grid; gap: 10px; }
+  .row { display: grid; grid-template-columns: 52px 1fr auto; gap: 14px; align-items: center; background: #fff; padding: 10px; border: 1px solid var(--line); border-radius: 2px; }
+  .thumb { width: 52px; height: 52px; object-fit: cover; background: var(--line); border-radius: 2px; }
+  .meta { min-width: 0; }
+  .name { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar { height: 3px; background: var(--line); margin-top: 8px; border-radius: 2px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .2s; }
+  .state { font-size: 12px; color: var(--muted); letter-spacing: .05em; min-width: 44px; text-align: right; }
+  .state.done { color: #5b8a5b; }
+  .state.fail { color: #b4553e; }
+
+  .btn {
+    display: block; width: 100%; margin-top: 24px; padding: 16px; border: none; border-radius: 2px;
+    background: var(--dark); color: #f3ece3; font: inherit; font-size: 13px; letter-spacing: .28em; text-transform: uppercase; cursor: pointer;
+  }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .msg { text-align: center; margin-top: 20px; color: var(--muted); font-size: 15px; min-height: 22px; }
+  .msg a { color: var(--ink); }
+  #codeWrap { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/">← Back to gallery</a>
+
+  <header>
+    <p class="kicker">06 · 12 · 2026</p>
+    <h1>Share your photos</h1>
+    <p>Took photos or videos at our engagement? Add them here so we can all enjoy them.
+      <span class="tr">Çektiğiniz fotoğraf ve videoları buradan paylaşabilirsiniz.</span></p>
+  </header>
+
+  <label class="field" for="by">Your name (optional)</label>
+  <input type="text" id="by" placeholder="e.g. Ayşe" maxlength="60" autocomplete="name">
+
+  <div id="codeWrap">
+    <label class="field" for="code">Upload code</label>
+    <input type="text" id="code" placeholder="From your invitation" autocapitalize="off">
+  </div>
+
+  <label class="drop" id="drop">
+    <input type="file" id="files" accept="image/*,video/*" multiple>
+    <div class="big">Choose photos &amp; videos</div>
+    <div class="small">or drag them here · any size</div>
+  </label>
+
+  <div class="list" id="list"></div>
+  <button class="btn" id="go" disabled>Upload</button>
+  <p class="msg" id="msg"></p>
+</div>
+
+<script>
+  const PART_SIZE = 20 * 1024 * 1024; // 20 MB pieces
+  const ALLOWED = /\.(jpe?g|png|gif|webp|avif|heic|heif|mp4|webm|mov|m4v)$/i;
+  const files = [];
+  const list = document.getElementById('list');
+  const go = document.getElementById('go');
+  const msg = document.getElementById('msg');
+  const drop = document.getElementById('drop');
+
+  // Remember name and code between visits
+  const byInput = document.getElementById('by');
+  const codeInput = document.getElementById('code');
+  try {
+    byInput.value = localStorage.getItem('du_by') || '';
+    codeInput.value = localStorage.getItem('du_code') || '';
+    if (localStorage.getItem('du_needs_code')) document.getElementById('codeWrap').style.display = 'block';
+  } catch (e) {}
+
+  function add(fileList) {
+    for (const f of fileList) {
+      if (!ALLOWED.test(f.name) && !/^(image|video)\//.test(f.type)) continue;
+      const row = document.createElement('div');
+      row.className = 'row';
+      const isImg = f.type.startsWith('image/');
+      const preview = isImg ? `<img class="thumb" src="${URL.createObjectURL(f)}">` : `<video class="thumb" src="${URL.createObjectURL(f)}#t=0.5" muted playsinline preload="metadata"></video>`;
+      row.innerHTML = `${preview}<div class="meta"><div class="name"></div><div class="bar"><i></i></div></div><div class="state">${mb(f.size)}</div>`;
+      row.querySelector('.name').textContent = f.name;
+      list.appendChild(row);
+      files.push({ file: f, row, done: false });
+    }
+    go.disabled = !files.some(x => !x.done);
+    msg.textContent = '';
+  }
+  const mb = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+
+  document.getElementById('files').addEventListener('change', e => { add(e.target.files); e.target.value = ''; });
+  ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => add(e.dataTransfer.files));
+
+  function headers(extra = {}) {
+    return { 'x-upload-code': codeInput.value.trim(), ...extra };
+  }
+
+  async function api(action, body, query = '') {
+    const r = await fetch(`/api/upload?action=${action}${query}`, {
+      method: action === 'part' ? 'PUT' : 'POST',
+      headers: headers(action === 'part' ? {} : { 'content-type': 'application/json' }),
+      body: action === 'part' ? body : JSON.stringify(body)
+    });
+    const data = await r.json().catch(() => ({}));
+    if (r.status === 401) {
+      try { localStorage.setItem('du_needs_code', '1'); } catch (e) {}
+      document.getElementById('codeWrap').style.display = 'block';
+      throw new Error('code');
+    }
+    if (!r.ok) throw new Error(data.error || 'Upload failed');
+    return data;
+  }
+
+  async function uploadOne(item) {
+    const { file, row } = item;
+    const bar = row.querySelector('.bar i');
+    const state = row.querySelector('.state');
+    state.className = 'state';
+    state.textContent = '0%';
+
+    const name = file.name || ('upload.' + (file.type.split('/')[1] || 'jpg'));
+    const { key, uploadId } = await api('start', { name, type: file.type, by: byInput.value.trim() });
+    const parts = [];
+    const total = Math.max(1, Math.ceil(file.size / PART_SIZE));
+    try {
+      for (let i = 0; i < total; i++) {
+        const chunk = file.slice(i * PART_SIZE, (i + 1) * PART_SIZE);
+        let part, tries = 0;
+        while (true) {
+          try {
+            part = await api('part', chunk, `&key=${encodeURIComponent(key)}&uploadId=${encodeURIComponent(uploadId)}&part=${i + 1}`);
+            break;
+          } catch (e) {
+            if (e.message === 'code' || ++tries >= 3) throw e;
+            await new Promise(r => setTimeout(r, 1500 * tries));
+          }
+        }
+        parts.push(part);
+        const pct = Math.round(((i + 1) / total) * 100);
+        bar.style.width = pct + '%';
+        state.textContent = pct + '%';
+      }
+      await api('complete', { key, uploadId, parts });
+    } catch (e) {
+      api('abort', { key, uploadId }).catch(() => {});
+      throw e;
+    }
+    item.done = true;
+    state.textContent = 'Done';
+    state.classList.add('done');
+  }
+
+  go.addEventListener('click', async () => {
+    try {
+      localStorage.setItem('du_by', byInput.value.trim());
+      localStorage.setItem('du_code', codeInput.value.trim());
+    } catch (e) {}
+
+    go.disabled = true;
+    msg.textContent = 'Uploading… please keep this page open.';
+    let failed = 0, needCode = false;
+    for (const item of files.filter(x => !x.done)) {
+      try { await uploadOne(item); }
+      catch (e) {
+        failed++;
+        const s = item.row.querySelector('.state');
+        s.textContent = 'Failed';
+        s.className = 'state fail';
+        if (e.message === 'code') { needCode = true; break; }
+      }
+    }
+    if (needCode) {
+      msg.textContent = 'Please enter the upload code from your invitation, then try again.';
+      go.disabled = false;
+    } else if (failed) {
+      msg.textContent = `${failed} file(s) didn't upload. Tap Upload to try again.`;
+      go.disabled = false;
+    } else {
+      msg.innerHTML = 'Thank you! Teşekkürler ♡ <a href="/">See the gallery</a>';
+    }
+  });
+</script>
+</body>
+</html>

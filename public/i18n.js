@@ -218,3 +218,24 @@ document.addEventListener('click', () => document.querySelectorAll('.lang-switch
 })();
 
 document.addEventListener('DOMContentLoaded', applyLang);
+
+// Time on site: counts only while the page is on screen, sent when the visitor leaves or switches away.
+// Also tells the dashboard which language the visitor chose.
+(function () {
+  const p = location.pathname;
+  const page = p.startsWith('/upload') ? '/upload' : (p === '/' || p === '/index.html') ? '/' : null;
+  if (!page) return;
+  let shownAt = document.visibilityState === 'visible' ? Date.now() : null;
+  function flush() {
+    if (shownAt === null) return;
+    const secs = Math.round((Date.now() - shownAt) / 1000);
+    shownAt = null;
+    if (secs < 1) return;
+    const body = JSON.stringify({ kind: 'time', key: page, value: Math.min(secs, 7200), extra: LANG });
+    try { navigator.sendBeacon('/api/track', new Blob([body], { type: 'application/json' })); } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flush(); else shownAt = Date.now();
+  });
+  window.addEventListener('pagehide', flush);
+})();

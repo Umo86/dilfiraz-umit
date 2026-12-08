@@ -11,6 +11,7 @@
 // Everything else is served from the static files in /public.
 
 export { Stats } from './stats.js';
+import { londonDay } from './stats.js';
 
 const ALLOWED = /\.(jpe?g|png|gif|webp|avif|heic|heif|mp4|webm|mov|m4v)$/i;
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|discord|curl|wget|python|headless/i;
@@ -35,7 +36,7 @@ export default {
 
     // Count visits to the gallery and upload page (not admin, not bots)
     if (method === 'GET' && (path === '/' || path === '/index.html' || path === '/upload')) {
-      ctx.waitUntil(recordView(request, env, path === '/upload' ? '/upload' : '/'));
+      ctx.waitUntil(recordView(request, env, url, path === '/upload' ? '/upload' : '/'));
     }
 
     const res = await env.ASSETS.fetch(request);
@@ -52,7 +53,72 @@ export default {
 // ---------- helpers ----------
 
 const stats = env => env.STATS ? env.STATS.get(env.STATS.idFromName('main')) : null;
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => londonDay();
+
+// ---------- visitor details (no personal data is stored) ----------
+
+function parseUA(ua) {
+  const device = /iPad|Tablet|PlayBook|Silk|(Android(?!.*Mobile))/i.test(ua) ? 'Tablet'
+    : /Mobi|iPhone|iPod|Android.*Mobile|Windows Phone/i.test(ua) ? 'Phone' : 'Computer';
+  const browser =
+    /Instagram/i.test(ua) ? 'Instagram app' :
+    /FBAN|FBAV|FB_IAB/i.test(ua) ? 'Facebook app' :
+    /WhatsApp/i.test(ua) ? 'WhatsApp' :
+    /Snapchat/i.test(ua) ? 'Snapchat app' :
+    /musical_ly|BytedanceWebview|TikTok/i.test(ua) ? 'TikTok app' :
+    /LinkedInApp/i.test(ua) ? 'LinkedIn app' :
+    /SamsungBrowser/i.test(ua) ? 'Samsung Internet' :
+    /Edg\//i.test(ua) ? 'Edge' :
+    /OPR\/|Opera/i.test(ua) ? 'Opera' :
+    /Firefox|FxiOS/i.test(ua) ? 'Firefox' :
+    /CriOS|Chrome/i.test(ua) ? 'Chrome' :
+    /Safari/i.test(ua) ? 'Safari' : 'Other';
+  const os =
+    /iPhone|iPad|iPod/i.test(ua) ? 'iOS' :
+    /Android/i.test(ua) ? 'Android' :
+    /Windows/i.test(ua) ? 'Windows' :
+    /Mac OS X|Macintosh/i.test(ua) ? 'macOS' :
+    /CrOS/i.test(ua) ? 'ChromeOS' :
+    /Linux/i.test(ua) ? 'Linux' : 'Other';
+  return { device, browser, os };
+}
+
+// Where the visit came from: ?s=whatsapp style links first, then the app, then the referring site
+function trafficSource(request, url) {
+  const tag = (url.searchParams.get('s') || url.searchParams.get('utm_source') || '').trim().toLowerCase();
+  if (tag) {
+    const known = { whatsapp: 'WhatsApp', wa: 'WhatsApp', instagram: 'Instagram', ig: 'Instagram', facebook: 'Facebook', fb: 'Facebook',
+      email: 'Email', mail: 'Email', sms: 'Text message', text: 'Text message', qr: 'QR code', tiktok: 'TikTok', telegram: 'Telegram' };
+    return known[tag] || tag.charAt(0).toUpperCase() + tag.slice(1, 30);
+  }
+  const ua = request.headers.get('user-agent') || '';
+  if (/Instagram/i.test(ua)) return 'Instagram';
+  if (/FBAN|FBAV|FB_IAB/i.test(ua)) return 'Facebook';
+  if (/WhatsApp/i.test(ua)) return 'WhatsApp';
+  if (/Snapchat/i.test(ua)) return 'Snapchat';
+  if (/musical_ly|BytedanceWebview|TikTok/i.test(ua)) return 'TikTok';
+  const ref = request.headers.get('referer') || '';
+  if (!ref) return 'Direct / shared link';
+  let host = '';
+  try { host = new URL(ref).hostname.replace(/^www\./, ''); } catch (e) { return 'Other'; }
+  if (host === url.hostname.replace(/^www\./, '')) return 'From the site';
+  if (/whatsapp/.test(ref)) return 'WhatsApp';
+  if (/instagram/.test(host)) return 'Instagram';
+  if (/facebook|fb\.com|messenger/.test(host)) return 'Facebook';
+  if (/google\./.test(host)) return 'Google';
+  if (/bing\./.test(host)) return 'Bing';
+  if (/t\.co$|twitter|x\.com/.test(host)) return 'X / Twitter';
+  if (/linkedin/.test(host)) return 'LinkedIn';
+  if (/mail|outlook|gmail/.test(host)) return 'Email';
+  return host;
+}
+
+function londonClock() {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/London', hour: '2-digit', hourCycle: 'h23', weekday: 'short'
+  }).formatToParts(new Date()).map(p => [p.type, p.value]));
+  return { hour: Number(parts.hour), wday: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(parts.weekday) };
+}
 
 async function sha(text) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
@@ -66,13 +132,18 @@ async function visitorId(request, env) {
   return (await sha(ip + '|' + ua + '|' + (env.ADMIN_PASSWORD || 'salt'))).slice(0, 24);
 }
 
-async function recordView(request, env, page) {
+async function recordView(request, env, url, page) {
   const s = stats(env);
   if (!s) return;
   const ua = request.headers.get('user-agent') || '';
   if (!ua || BOT.test(ua)) return;
   if (await isAdmin(request, env)) return; // don't count your own visits
-  await s.view({ day: today(), visitor: await visitorId(request, env), country: request.cf?.country || '', page });
+  const lang = (request.headers.get('accept-language') || '').split(',')[0].split('-')[0].trim().toLowerCase();
+  await s.view({
+    day: today(), visitor: await visitorId(request, env), page,
+    country: request.cf?.country || '', region: request.cf?.region || '', city: request.cf?.city || '',
+    ...parseUA(ua), lang, source: trafficSource(request, url), ...londonClock()
+  });
 }
 
 async function track(request, env) {
@@ -82,10 +153,20 @@ async function track(request, env) {
   if (BOT.test(ua) || await isAdmin(request, env)) return json({ ok: true });
   let body = {};
   try { body = await request.json(); } catch (e) {}
-  const kind = body.kind === 'download' ? 'download' : body.kind === 'open' ? 'open' : null;
+  const kind = ['download', 'open', 'time'].includes(body.kind) ? body.kind : null;
   const key = String(body.key || '').slice(0, 300);
-  if (!kind || !/^(media|guests|pro)\//.test(key)) return err('Bad request.', 400);
-  await s.event({ day: today(), kind, key, visitor: await visitorId(request, env) });
+  if (!kind) return err('Bad request.', 400);
+  const visitor = await visitorId(request, env);
+  if (kind === 'time') {
+    // Seconds the page was actually on screen, plus the language the visitor chose on the site
+    const secs = Math.round(Number(body.value) || 0);
+    if (secs < 1 || secs > 7200 || !['/', '/upload'].includes(key)) return json({ ok: true });
+    const lang = ['tr', 'en', 'fr'].includes(body.extra) ? body.extra : '';
+    await s.event({ day: today(), kind, key, visitor, value: secs, extra: lang });
+    return json({ ok: true });
+  }
+  if (!/^(media|guests|pro)\//.test(key)) return err('Bad request.', 400);
+  await s.event({ day: today(), kind, key, visitor });
   return json({ ok: true });
 }
 
@@ -151,7 +232,44 @@ async function admin(request, env, path) {
   if (!(await isAdmin(request, env))) return err('Please log in.', 401);
 
   if (path === '/api/admin/stats' && method === 'GET') {
-    return json(s ? await s.summary(30) : {});
+    const range = Number(new URL(request.url).searchParams.get('range') || 30);
+    const days = [1, 7, 30, 90, 365, 0].includes(range) ? range : 30;
+    const data = s ? await s.summary(days) : {};
+    // Library facts straight from storage
+    const objects = await listAll(env);
+    const isVid = k => /\.(mp4|webm|mov|m4v)$/i.test(k);
+    const lib = { photos: 0, videos: 0, proFiles: 0, familyFiles: 0, bytes: 0, proBytes: 0, familyBytes: 0, largest: null, newest: null };
+    for (const o of objects) {
+      lib.bytes += o.size;
+      isVid(o.key) ? lib.videos++ : lib.photos++;
+      if (o.key.startsWith('pro/')) { lib.proFiles++; lib.proBytes += o.size; } else { lib.familyFiles++; lib.familyBytes += o.size; }
+      if (!lib.largest || o.size > lib.largest.size) lib.largest = { key: o.key, size: o.size };
+      if (!lib.newest || new Date(o.uploaded) > new Date(lib.newest.uploaded)) lib.newest = { key: o.key, uploaded: o.uploaded, by: o.by };
+    }
+    lib.freeLimitBytes = 10 * 1024 ** 3;
+    // Most opened / downloaded, including photos in the GitHub media folder
+    const counts = s ? await s.perKey() : [];
+    const names = Object.fromEntries(objects.map(o => [o.key, o.by]));
+    const exists = new Set(objects.map(o => o.key));
+    const top = counts.filter(c => exists.has(c.key) || c.key.startsWith('media/'))
+      .map(c => ({ ...c, by: names[c.key] || '' }));
+    data.library = lib;
+    data.topOpened = [...top].sort((a, b) => b.opens - a.opens).filter(x => x.opens).slice(0, 8);
+    data.topDownloaded = [...top].sort((a, b) => b.downloads - a.downloads).filter(x => x.downloads).slice(0, 8);
+    data.generatedAt = Date.now();
+    return json(data, { 'cache-control': 'no-store' });
+  }
+
+  if (path === '/api/admin/export' && method === 'GET') {
+    const rows = s ? await s.exportViews() : [];
+    const head = ['time_utc', 'day', 'page', 'country', 'region', 'city', 'device', 'browser', 'os', 'language', 'source', 'visitor_id'];
+    const cell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const csv = [head.join(','), ...rows.map(r => [new Date(r.ts).toISOString(), r.day, r.page, r.country, r.region, r.city,
+      r.device, r.browser, r.os, r.lang, r.source, r.visitor].map(cell).join(','))].join('\n');
+    return new Response(csv, { headers: {
+      'content-type': 'text/csv; charset=utf-8',
+      'content-disposition': `attachment; filename="dilfirazumit-visits-${today()}.csv"`
+    } });
   }
 
   if (path === '/api/admin/media' && method === 'GET') {
@@ -267,6 +385,19 @@ async function upload(request, env, url) {
       const { key, uploadId, parts } = await request.json();
       if (!okPrefix(key)) return err('Bad request.', 400);
       await bucket.resumeMultipartUpload(key, uploadId).complete(parts);
+      // Record the upload for the dashboard
+      const s = stats(env);
+      if (s) {
+        const head = await bucket.head(key);
+        const ua = request.headers.get('user-agent') || '';
+        await s.upload({
+          day: today(), key, name: key.split('/').pop().replace(/^\d+-[a-z0-9]+-/, ''),
+          size: head?.size || 0, type: head?.httpMetadata?.contentType || '',
+          who: head?.customMetadata?.by || (adminUser ? 'Admin' : ''),
+          visitor: adminUser ? '' : await visitorId(request, env),
+          country: request.cf?.country || '', device: parseUA(ua).device
+        });
+      }
       return json({ ok: true, key });
     }
 

@@ -68,6 +68,66 @@
   .countries .n { color: var(--muted); font-variant-numeric: tabular-nums; }
   .empty-note { color: var(--muted); font-size: 14px; }
 
+  /* Overview */
+  .overview-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin-bottom: 18px; }
+  .overview-head h2 { margin: 0; }
+  .overview-head .sp { flex: 1; }
+  .live { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; }
+  .live .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 0 rgba(91,138,91,.5); animation: pulse 2s infinite; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(91,138,91,.5); } 70% { box-shadow: 0 0 0 8px rgba(91,138,91,0); } 100% { box-shadow: 0 0 0 0 rgba(91,138,91,0); } }
+  .ghost { color: var(--muted); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; font-size: 13px; background: #fff; }
+  .ghost:hover { color: var(--ink); border-color: var(--gold); }
+  .tabs button { white-space: nowrap; }
+  .tabs.small button { padding: 5px 11px; font-size: 12px; }
+  .panel-head .tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .panel-head .tabs::-webkit-scrollbar, .overview-head .tabs::-webkit-scrollbar { display: none; }
+  .card .bar { height: 4px; background: var(--line); border-radius: 4px; margin-top: 10px; overflow: hidden; }
+  .card .bar i { display: block; height: 100%; background: var(--gold); }
+  .panel.wide { margin-top: 14px; }
+  .panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+  .panel-head h3 { margin: 0; }
+  .panels.two { grid-template-columns: 1fr 1fr; }
+  .panels.three { grid-template-columns: repeat(3, 1fr); }
+  .chart.mini { height: 110px; }
+  .hint { text-transform: none; letter-spacing: 0; color: var(--muted); }
+  .tip-line { color: var(--muted); font-size: 13px; margin-top: 14px; }
+  .tip-line code { background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; }
+
+  /* Bar lists */
+  .blist .r { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; padding: 6px 0; font-size: 14px; }
+  .blist .r .lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .blist .r .num { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 13px; }
+  .blist .r .track { grid-column: 1 / -1; height: 4px; background: #f1ebe4; border-radius: 4px; overflow: hidden; }
+  .blist .r .track i { display: block; height: 100%; background: var(--gold); border-radius: 4px; }
+
+  /* Top photos */
+  .toplist .t { display: flex; align-items: center; gap: 12px; padding: 6px 0; font-size: 14px; }
+  .toplist .t .th { width: 44px; height: 44px; border-radius: 6px; overflow: hidden; background: #eee6dd; flex: none; }
+  .toplist .t .th img, .toplist .t .th video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .toplist .t .nm { flex: 1; min-width: 0; }
+  .toplist .t .nm div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .toplist .t .nm small { color: var(--muted); font-size: 12px; }
+  .toplist .t .ct { font-family: 'Cormorant Garamond', serif; font-size: 24px; }
+
+  /* Storage */
+  .storage .big { font-family: 'Cormorant Garamond', serif; font-size: 36px; }
+  .storage .big small { font-family: 'Jost', sans-serif; font-size: 13px; color: var(--muted); }
+  .storage .track { height: 8px; background: #f1ebe4; border-radius: 8px; overflow: hidden; margin: 10px 0 14px; display: flex; }
+  .storage .track i { display: block; height: 100%; }
+  .storage .kv { display: flex; justify-content: space-between; font-size: 14px; padding: 5px 0; border-bottom: 1px solid #f0e9e1; gap: 10px; }
+  .storage .kv:last-child { border-bottom: none; }
+  .storage .kv span:last-child { color: var(--muted); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .swatch { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
+
+  /* Activity feed */
+  .feed .f { display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid #f0e9e1; font-size: 14px; }
+  .feed .f:last-child { border-bottom: none; }
+  .feed .ic { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; background: #f4eee7; }
+  .feed .ic.upload { background: #efe5d6; }
+  .feed .ic.download { background: #e4eee4; }
+  .feed .txt small { display: block; color: var(--muted); font-size: 12px; margin-top: 1px; }
+  .feed .when { color: var(--muted); font-size: 12px; white-space: nowrap; }
+
   /* Media manager */
   .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 18px; }
   .tabs { display: flex; gap: 6px; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 4px; }
@@ -120,8 +180,10 @@
   .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px); background: var(--dark); color: #fff; padding: 12px 20px; border-radius: 999px; font-size: 14px; opacity: 0; transition: all .25s; pointer-events: none; z-index: 50; }
   .toast.show { opacity: 1; transform: translateX(-50%); }
 
+  @media (max-width: 1000px) { .panels.three { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 860px) {
-    .panels { grid-template-columns: 1fr; }
+    .panels, .panels.two, .panels.three { grid-template-columns: 1fr; }
+    .overview-head .sp { display: none; }
   }
   @media (max-width: 560px) {
     header.top .inner { padding: 12px 14px; gap: 8px; }
@@ -134,6 +196,10 @@
     .item .nums { gap: 10px; font-size: 12px; }
     .item .actions { flex-direction: column; }
     .chart { height: 140px; gap: 2px; }
+    .chart.mini { height: 90px; gap: 1px; }
+    .overview-head .tabs { width: 100%; overflow-x: auto; }
+    .feed .f { grid-template-columns: 30px 1fr; }
+    .feed .when { grid-column: 2; }
     .toolbar .sp { display: none; }
     .btn-gold { width: 100%; }
   }
@@ -181,28 +247,69 @@
   </header>
 
   <main>
-    <h2>Visitors</h2>
-    <p class="sub">Your own visits while logged in aren't counted.</p>
-    <div class="cards">
-      <div class="card"><div class="label">Visits</div><div class="value" id="sViews">–</div><div class="note">all time</div></div>
-      <div class="card"><div class="label">People</div><div class="value" id="sVisitors">–</div><div class="note">unique visitors</div></div>
-      <div class="card"><div class="label">Today</div><div class="value" id="sToday">–</div><div class="note" id="sTodayNote">visits</div></div>
-      <div class="card"><div class="label">Photos opened</div><div class="value" id="sOpens">–</div><div class="note">full-screen views</div></div>
-      <div class="card"><div class="label">Downloads</div><div class="value" id="sDownloads">–</div><div class="note">via download button</div></div>
-      <div class="card"><div class="label">Files</div><div class="value" id="sFiles">–</div><div class="note" id="sFilesNote"></div></div>
+    <div class="overview-head">
+      <h2>Overview</h2>
+      <span class="live"><span class="dot"></span><b id="liveNow">0</b>&nbsp;on the site now</span>
+      <span class="sp"></span>
+      <div class="tabs" id="range">
+        <button data-r="1">Today</button>
+        <button data-r="7">7 days</button>
+        <button data-r="30" class="on">30 days</button>
+        <button data-r="90">90 days</button>
+        <button data-r="0">All time</button>
+      </div>
+      <a class="ghost" href="/api/admin/export">Export visits (CSV)</a>
+    </div>
+    <p class="sub" id="updated">Your own visits while logged in aren't counted.</p>
+
+    <div class="cards" id="cards"></div>
+
+    <div class="panel wide">
+      <div class="panel-head">
+        <h3 id="chartTitle">Activity</h3>
+        <div class="tabs small" id="metric">
+          <button data-m="views" class="on">Visits</button>
+          <button data-m="visitors">People</button>
+          <button data-m="opens">Opened</button>
+          <button data-m="downloads">Downloads</button>
+          <button data-m="uploads">Uploads</button>
+        </div>
+      </div>
+      <div class="chart" id="chart"></div>
+      <div class="chart-axis"><span id="axisStart"></span><span id="axisEnd"></span></div>
     </div>
 
-    <div class="panels">
-      <div class="panel">
-        <h3>Visits, last 30 days</h3>
-        <div class="chart" id="chart"></div>
-        <div class="chart-axis"><span id="axisStart"></span><span id="axisEnd"></span></div>
-      </div>
-      <div class="panel">
-        <h3>Where people are</h3>
-        <ul class="countries" id="countries"></ul>
-      </div>
+    <div class="panels two">
+      <div class="panel"><h3>Time of day <span class="hint">(UK time)</span></h3><div class="chart mini" id="hourChart"></div>
+        <div class="chart-axis"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span></div></div>
+      <div class="panel"><h3>Day of the week</h3><div class="chart mini" id="dayChart"></div>
+        <div class="chart-axis"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div></div>
     </div>
+
+    <h2>Audience</h2>
+    <p class="sub">Counted by people (unique visitors). Hover a bar for visits.</p>
+    <div class="panels three">
+      <div class="panel"><h3>Where they came from</h3><div class="blist" id="bSources"></div></div>
+      <div class="panel"><h3>Countries</h3><div class="blist" id="bCountries"></div></div>
+      <div class="panel"><h3>Cities</h3><div class="blist" id="bCities"></div></div>
+      <div class="panel"><h3>Devices</h3><div class="blist" id="bDevices"></div></div>
+      <div class="panel"><h3>Browsers &amp; apps</h3><div class="blist" id="bBrowsers"></div></div>
+      <div class="panel"><h3>Operating systems</h3><div class="blist" id="bOs"></div></div>
+      <div class="panel"><h3>Phone / browser language</h3><div class="blist" id="bLangs"></div></div>
+      <div class="panel"><h3>Language chosen on the site</h3><div class="blist" id="bSiteLangs"></div></div>
+      <div class="panel"><h3>Uploads by person</h3><div class="blist" id="bUploaders"></div></div>
+    </div>
+    <p class="tip-line">Tip: share links like <code>dilfirazumit.com/?s=whatsapp</code> or <code>?s=instagram</code> and they'll show up by name under "Where they came from".</p>
+
+    <h2>Photos</h2>
+    <div class="panels three">
+      <div class="panel"><h3>Most opened</h3><div class="toplist" id="topOpened"></div></div>
+      <div class="panel"><h3>Most downloaded</h3><div class="toplist" id="topDownloaded"></div></div>
+      <div class="panel"><h3>Storage</h3><div id="storage"></div></div>
+    </div>
+
+    <h2>Recent activity</h2>
+    <div class="panel"><div class="feed" id="feed"></div></div>
 
     <h2>Photos &amp; videos</h2>
     <div class="toolbar">
@@ -241,7 +348,7 @@
     const el = $('toast'); el.textContent = t; el.classList.add('show');
     clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2400);
   }
-  const fmtSize = n => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+  const fmtSize = n => !n ? '0 KB' : n >= 1073741824 ? (n / 1073741824).toFixed(2) + ' GB' : n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
   const fmtDate = d => new Date(d).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const cleanName = key => key.split('/').pop().replace(/^\d+-[a-z0-9]+-/, '');
   const urlFor = key => key.startsWith('media/') ? '/media/' + encodeURIComponent(key.slice(6)) : '/r2/' + key.split('/').map(encodeURIComponent).join('/');
@@ -283,35 +390,177 @@
   async function loadAll() { await Promise.all([loadStats(), loadMedia()]); }
 
   // ---------- Stats ----------
+  let range = 30, metric = 'views', last = null;
+  const region = typeof Intl.DisplayNames === 'function' ? new Intl.DisplayNames(['en'], { type: 'region' }) : null;
+  const language = typeof Intl.DisplayNames === 'function' ? new Intl.DisplayNames(['en'], { type: 'language' }) : null;
+  const countryName = c => { try { return region ? region.of(c) || c : c; } catch (e) { return c; } };
+  const langName = c => { try { return language ? language.of(c) || c : c; } catch (e) { return c; } };
+  const siteLang = { tr: 'Türkçe', en: 'English', fr: 'Français' };
+  const num = n => Number(n || 0).toLocaleString('en-GB');
+  const dur = s => { s = Math.round(s || 0); if (s < 60) return s + 's'; const m = Math.floor(s / 60); if (m < 60) return m + 'm ' + (s % 60) + 's'; return Math.floor(m / 60) + 'h ' + (m % 60) + 'm'; };
+  const ago = ts => { const s = Math.round((Date.now() - ts) / 1000); if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s / 60) + ' min ago'; if (s < 86400) return Math.floor(s / 3600) + ' h ago'; return new Date(ts).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); };
+  const londonDay = d => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+  const thumbHtml = key => VID.test(key) ? `<video src="${urlFor(key)}#t=0.5" muted playsinline preload="metadata"></video>` : `<img src="${urlFor(key)}" alt="" loading="lazy">`;
+  const card = (label, value, note = '', pct = null) =>
+    `<div class="card"><div class="label">${label}</div><div class="value">${value}</div><div class="note">${note}</div>${pct === null ? '' : `<div class="bar"><i style="width:${Math.min(100, pct)}%"></i></div>`}</div>`;
+
   async function loadStats() {
-    const s = await api('stats');
-    $('sViews').textContent = s.totalViews ?? 0;
-    $('sVisitors').textContent = s.uniqueVisitors ?? 0;
-    $('sToday').textContent = s.todayViews ?? 0;
-    $('sTodayNote').textContent = `visits · ${s.todayVisitors ?? 0} people`;
-    $('sOpens').textContent = s.totalOpens ?? 0;
-    $('sDownloads').textContent = s.totalDownloads ?? 0;
+    const s = await api('stats?range=' + range);
+    last = s;
+    const t = s.totals || {}, lib = s.library || {};
+    $('liveNow').textContent = t.activeNow || 0;
+    $('updated').textContent = `Updated ${new Date(s.generatedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} · refreshes every minute · your own visits while logged in aren't counted`;
 
-    // Fill in every day of the last 30, including days with no visits
-    const byDay = Object.fromEntries((s.daily || []).map(d => [d.day, d]));
-    const days = [];
-    for (let i = 29; i >= 0; i--) days.push(new Date(Date.now() - i * 86400000).toISOString().slice(0, 10));
-    const max = Math.max(1, ...days.map(d => byDay[d]?.views || 0));
-    $('chart').innerHTML = days.map(d => {
-      const v = byDay[d]?.views || 0, p = byDay[d]?.visitors || 0;
-      const label = new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-      return `<div class="col"><div class="tip">${label}: ${v} visits, ${p} people</div><div class="bar" style="height:${(v / max) * 100}%"></div></div>`;
-    }).join('');
-    const short = d => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-    $('axisStart').textContent = short(days[0]);
-    $('axisEnd').textContent = 'Today';
+    const usedPct = lib.freeLimitBytes ? (lib.bytes / lib.freeLimitBytes) * 100 : 0;
+    // Photos in the GitHub media folder count towards the library too
+    let repo = [];
+    try { repo = await fetch('/media.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : []); } catch (e) {}
+    const repoVideos = repo.filter(f => VID.test(f)).length;
+    const allPhotos = (lib.photos || 0) + repo.length - repoVideos, allVideos = (lib.videos || 0) + repoVideos;
+    $('cards').innerHTML = [
+      card('Visits', num(t.views), `${num(t.galleryViews)} gallery · ${num(t.uploadPageViews)} upload page`),
+      card('People', num(t.visitors), 'unique visitors'),
+      card('Returning', num(t.returning), t.visitors ? `${Math.round((t.returning / t.visitors) * 100)}% came back another day` : 'came back another day'),
+      card('Today', num(s.today?.views), `visits · ${num(s.today?.visitors)} people`),
+      card('Avg. time on site', dur(t.avgSeconds), `${dur(t.totalSeconds)} in total`),
+      card('Photos opened', num(t.opens), `${t.engagement || 0}% of visitors opened a photo`, t.engagement || 0),
+      card('Downloads', num(t.downloads), `by ${num(t.downloaders)} people`),
+      card('Uploads', num(t.uploads), `by ${num(t.uploaders)} people · ${fmtSize(t.uploadBytes || 0)}`),
+      card('Upload page', num(t.uploadPagePeople), `people visited · ${t.uploadConversion || 0}% uploaded something`, t.uploadConversion || 0),
+      card('Library', num(allPhotos + allVideos), `${num(allPhotos)} photos · ${num(allVideos)} videos`),
+      card('Countries', num((s.countries || []).length), (s.countries || []).slice(0, 3).map(c => countryName(c.label)).join(', ') || 'no visitors yet'),
+      card('Storage used', fmtSize(lib.bytes || 0), `${usedPct < 0.1 ? '<0.1' : usedPct.toFixed(1)}% of the 10 GB free allowance`, usedPct)
+    ].join('');
 
-    const names = typeof Intl.DisplayNames === 'function' ? new Intl.DisplayNames(['en'], { type: 'region' }) : null;
-    const list = s.countries || [];
-    $('countries').innerHTML = list.length
-      ? list.map(c => `<li><span>${esc(names ? (names.of(c.country) || c.country) : c.country)}</span><span class="n">${c.visitors}</span></li>`).join('')
-      : '<li class="empty-note">No visitors yet</li>';
+    drawActivity();
+    drawMini('hourChart', 24, i => (s.hourly || []).find(h => h.hour === i)?.visits || 0, i => `${String(i).padStart(2, '0')}:00`);
+    drawMini('dayChart', 7, i => (s.weekday || []).find(h => h.wday === i)?.visits || 0, i => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][i]);
+
+    blist('bSources', s.sources);
+    blist('bCountries', s.countries, countryName);
+    blist('bCities', s.cities);
+    blist('bDevices', s.devices);
+    blist('bBrowsers', s.browsers);
+    blist('bOs', s.os);
+    blist('bLangs', s.languages, langName);
+    blist('bSiteLangs', s.siteLanguages, c => siteLang[c] || c);
+    blist('bUploaders', (s.uploadsBy || []).map(u => ({ label: u.label, people: u.files, visits: u.files, note: `${u.files} files · ${fmtSize(u.bytes || 0)}` })), null, 'files');
+
+    toplist('topOpened', s.topOpened, 'opens', 'opened');
+    toplist('topDownloaded', s.topDownloaded, 'downloads', 'downloads');
+    drawStorage(lib);
+    drawFeed(s.recent || []);
   }
+
+  function drawActivity() {
+    const s = last; if (!s) return;
+    const labels = { views: 'Visits', visitors: 'People', opens: 'Photos opened', downloads: 'Downloads', uploads: 'Uploads' };
+    let cols = [];
+    if (range === 1) {
+      // Today: hour by hour (visits only; other measures are shown for the whole day)
+      $('chartTitle').textContent = metric === 'views' ? 'Visits today, by hour (UK time)' : `${labels[metric]} today`;
+      if (metric === 'views') {
+        cols = Array.from({ length: 24 }, (_, i) => ({ v: (s.hourly || []).find(h => h.hour === i)?.visits || 0, tip: `${String(i).padStart(2, '0')}:00 · ${(s.hourly || []).find(h => h.hour === i)?.visits || 0} visits` }));
+        $('axisStart').textContent = '00:00'; $('axisEnd').textContent = '23:00';
+      } else {
+        const d = (s.daily || []).find(x => x.day === londonDay(new Date())) || {};
+        cols = [{ v: d[metric] || 0, tip: `Today · ${d[metric] || 0}` }];
+        $('axisStart').textContent = 'Today'; $('axisEnd').textContent = '';
+      }
+    } else {
+      const byDay = Object.fromEntries((s.daily || []).map(d => [d.day, d]));
+      let n = range || 0;
+      if (!n) {
+        const first = (s.daily || [])[0]?.day;
+        n = first ? Math.max(7, Math.ceil((Date.now() - new Date(first).getTime()) / 86400000) + 1) : 7;
+      }
+      n = Math.min(n, 365);
+      const days = [];
+      for (let i = n - 1; i >= 0; i--) days.push(londonDay(new Date(Date.now() - i * 86400000)));
+      cols = days.map(d => {
+        const r = byDay[d] || {};
+        const lbl = new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+        return { v: r[metric] || 0, tip: `${lbl} · ${r.views || 0} visits, ${r.visitors || 0} people, ${r.opens || 0} opened, ${r.downloads || 0} downloads, ${r.uploads || 0} uploads` };
+      });
+      $('chartTitle').textContent = `${labels[metric]} per day`;
+      $('axisStart').textContent = new Date(days[0] + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+      $('axisEnd').textContent = 'Today';
+    }
+    const max = Math.max(1, ...cols.map(c => c.v));
+    $('chart').innerHTML = cols.map(c => `<div class="col"><div class="tip">${esc(c.tip)}</div><div class="bar" style="height:${(c.v / max) * 100}%"></div></div>`).join('');
+  }
+
+  function drawMini(id, n, val, lbl) {
+    const vals = Array.from({ length: n }, (_, i) => val(i));
+    const max = Math.max(1, ...vals);
+    $(id).innerHTML = vals.map((v, i) => `<div class="col"><div class="tip">${lbl(i)} · ${v} visits</div><div class="bar" style="height:${(v / max) * 100}%"></div></div>`).join('');
+  }
+
+  function blist(id, rows, nameFn, unit = 'people') {
+    rows = rows || [];
+    if (!rows.length) { $(id).innerHTML = '<div class="empty-note">No data yet</div>'; return; }
+    const max = Math.max(1, ...rows.map(r => r.people));
+    $(id).innerHTML = rows.map(r => {
+      const name = nameFn ? nameFn(r.label) : r.label;
+      const title = r.note || `${r.people} ${unit}, ${r.visits} visits`;
+      return `<div class="r" title="${esc(title)}"><span class="lbl">${esc(name)}</span><span class="num">${num(r.people)}</span><span class="track"><i style="width:${(r.people / max) * 100}%"></i></span></div>`;
+    }).join('');
+  }
+
+  function toplist(id, rows, field, word) {
+    rows = rows || [];
+    if (!rows.length) { $(id).innerHTML = '<div class="empty-note">Nothing yet</div>'; return; }
+    $(id).innerHTML = rows.map(r => `<div class="t"><div class="th">${thumbHtml(r.key)}</div>
+      <div class="nm"><div>${esc(cleanName(r.key))}</div><small>${r.key.startsWith('guests/') ? 'Family' : 'Professional'}${r.by ? ' · by ' + esc(r.by) : ''}</small></div>
+      <div class="ct" title="${word}">${num(r[field])}</div></div>`).join('');
+  }
+
+  function drawStorage(lib) {
+    const limit = lib.freeLimitBytes || 1;
+    const pPro = (lib.proBytes / limit) * 100, pFam = (lib.familyBytes / limit) * 100;
+    $('storage').innerHTML = `<div class="storage">
+      <div class="big">${fmtSize(lib.bytes || 0)} <small>of 10 GB free</small></div>
+      <div class="track"><i style="width:${pPro}%;background:var(--gold)"></i><i style="width:${pFam}%;background:#cbb08a"></i></div>
+      <div class="kv"><span><span class="swatch" style="background:var(--gold)"></span>Professional (uploaded here)</span><span>${num(lib.proFiles)} files · ${fmtSize(lib.proBytes || 0)}</span></div>
+      <div class="kv"><span><span class="swatch" style="background:#cbb08a"></span>Family</span><span>${num(lib.familyFiles)} files · ${fmtSize(lib.familyBytes || 0)}</span></div>
+      <div class="kv"><span>Largest file</span><span>${lib.largest ? esc(cleanName(lib.largest.key)) + ' · ' + fmtSize(lib.largest.size) : '–'}</span></div>
+      <div class="kv"><span>Latest upload</span><span>${lib.newest ? esc(lib.newest.by || cleanName(lib.newest.key)) + ' · ' + ago(new Date(lib.newest.uploaded).getTime()) : '–'}</span></div>
+      <div class="kv"><span>Monthly cost</span><span>${lib.bytes > limit ? '≈ $' + (((lib.bytes - limit) / 1024 ** 3) * 0.015).toFixed(2) : '£0 (within free tier)'}</span></div>
+    </div>`;
+  }
+
+  function drawFeed(rows) {
+    if (!rows.length) { $('feed').innerHTML = '<div class="empty-note">No activity yet</div>'; return; }
+    const who = r => [r.city, r.country ? countryName(r.country) : ''].filter(Boolean).join(', ');
+    $('feed').innerHTML = rows.map(r => {
+      let ic = '👁', cls = '', text = '', sub = '';
+      if (r.kind === 'visit') {
+        text = r.key === '/upload' ? 'Someone opened the upload page' : 'Someone visited the gallery';
+        sub = [who(r), r.device, r.browser, r.source].filter(Boolean).join(' · ');
+      } else if (r.kind === 'open') {
+        ic = '🖼'; text = `Photo opened: ${esc(cleanName(r.key))}`;
+      } else if (r.kind === 'download') {
+        ic = '⬇'; cls = 'download'; text = `Downloaded: ${esc(cleanName(r.key))}`;
+      } else if (r.kind === 'upload') {
+        ic = '⬆'; cls = 'upload'; text = `${esc(r.who || 'Someone')} uploaded ${esc(r.name || cleanName(r.key))}`;
+        sub = [fmtSize(r.size || 0), who(r), r.device].filter(Boolean).join(' · ');
+      }
+      return `<div class="f"><div class="ic ${cls}">${ic}</div><div class="txt">${text}${sub ? `<small>${esc(sub)}</small>` : ''}</div><div class="when">${ago(r.ts)}</div></div>`;
+    }).join('');
+  }
+
+  $('range').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    range = Number(b.dataset.r);
+    [...$('range').children].forEach(x => x.classList.toggle('on', x === b));
+    loadStats().catch(() => {});
+  });
+  $('metric').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    metric = b.dataset.m;
+    [...$('metric').children].forEach(x => x.classList.toggle('on', x === b));
+    drawActivity();
+  });
 
   // ---------- Media ----------
   async function loadMedia() {
@@ -326,8 +575,6 @@
     ];
     const guests = d.items.filter(i => i.key.startsWith('guests/')).length;
     const pro = items.length - guests;
-    $('sFiles').textContent = items.length;
-    $('sFilesNote').textContent = `${pro} professional · ${guests} family`;
     renderGrid();
   }
 
@@ -394,7 +641,7 @@
         return;
       }
       b.disabled = true; b.textContent = 'Deleting…';
-      try { await api('delete', { key }); items = items.filter(i => i.key !== key); if (cover === key) cover = null; renderGrid(); toast('Deleted'); loadMedia(); }
+      try { await api('delete', { key }); items = items.filter(i => i.key !== key); if (cover === key) cover = null; renderGrid(); toast('Deleted'); loadMedia(); loadStats().catch(() => {}); }
       catch (err) { toast(err.message); b.disabled = false; b.textContent = 'Delete'; }
     }
     if (b.dataset.act === 'cover') {
@@ -468,6 +715,7 @@
     }
     toast(`${ok} of ${files.length} uploaded`);
     await loadMedia();
+    loadStats().catch(() => {});
     setTimeout(() => { box.hidden = true; }, 3000);
   });
 

@@ -8,10 +8,20 @@
     "directory": "public",
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "none"
+    "not_found_handling": "none",
+    // Run the Worker first on these pages so visits can be counted
+    "run_worker_first": ["/", "/index.html", "/upload", "/gs"]
   },
   // Guest uploads are stored in this R2 bucket
   "r2_buckets": [
     { "binding": "MEDIA_BUCKET", "bucket_name": "dilfiraz-umit-media" }
-  ]
+  ],
+  // Visit, open and download counts for the admin panel (/gs)
+  "durable_objects": {
+    "bindings": [{ "name": "STATS", "class_name": "Stats" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Stats"] }],
+  // Admin login at /gs. The password is a secret set in the Cloudflare dashboard: ADMIN_PASSWORD
+  "vars": { "ADMIN_USER": "Umo86" },
+  "observability": { "enabled": true }
 }

@@ -37,10 +37,10 @@
   /* ---------- Hero ---------- */
   .hero {
     position: relative;
-    height: 100svh;
-    min-height: 560px;
-    display: grid;
-    place-items: center;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     text-align: center;
     overflow: hidden;
     color: var(--ink);
@@ -62,7 +62,7 @@
   }
   @keyframes drift { to { transform: scale(1); } }
 
-  .hero-content { position: relative; z-index: 2; padding: 24px; }
+  .hero-content { position: relative; z-index: 2; padding: 72px 24px 24px; margin: auto 0; }
   .kicker {
     font-size: 12px;
     letter-spacing: .42em;
@@ -73,7 +73,7 @@
   .names {
     font-family: 'Cormorant Garamond', serif;
     font-weight: 300;
-    font-size: clamp(64px, 13vw, 168px);
+    font-size: clamp(56px, min(13vw, 17vh), 168px);
     line-height: .9;
     margin: 36px 0 32px;
     letter-spacing: -.01em;
@@ -101,10 +101,8 @@
     opacity: .5;
   }
   .scroll-cue {
-    position: absolute;
-    bottom: 32px;
-    left: 50%;
-    transform: translateX(-50%);
+    position: relative;
+    margin: 8px 0 calc(28px + env(safe-area-inset-bottom));
     z-index: 2;
     color: inherit;
     text-decoration: none;
@@ -124,11 +122,9 @@
     animation: cue 2.2s ease-in-out infinite;
     transform-origin: top;
   }
-  @media (max-height: 620px) { .scroll-cue { display: none; } }
   @keyframes cue { 0%,100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
 
   .hero .lang-switch.hero-lang { position: absolute; top: calc(18px + env(safe-area-inset-top)); right: 18px; z-index: 5; }
-  .hero-content { padding-bottom: 72px; }
   .scroll-cue b { font-weight: inherit; }
   nav .links { align-items: center; margin-left: auto; }
   nav .nav-lang { margin-left: 24px; }
@@ -484,32 +480,58 @@
   const typeOf = n => IMAGE.test(n) ? 'image' : VIDEO.test(n) ? 'video' : null;
 
   async function load() {
-    let ours = [], guests = [];
+    let ours = [], stored = { items: [], cover: null };
     try {
       const r = await fetch('media.json', { cache: 'no-store' });
       if (r.ok) ours = await r.json();
     } catch (e) {}
     try {
       const r = await fetch('/api/media', { cache: 'no-store' });
-      if (r.ok) guests = await r.json();
+      if (r.ok) {
+        const d = await r.json();
+        stored = Array.isArray(d) ? { items: d, cover: null } : d;
+      }
     } catch (e) {}
 
-    const cover = ours.find(f => COVER_NAMES.includes(f.toLowerCase()));
-    if (cover) {
-      document.getElementById('heroBg').style.backgroundImage = `url("${MEDIA_FOLDER}/${encodeURIComponent(cover)}")`;
+    const r2Url = key => '/r2/' + key.split('/').map(encodeURIComponent).join('/');
+    const cleanName = key => key.split('/').pop().replace(/^\d+-[a-z0-9]+-/, '');
+
+    // Cover: the one chosen in the admin panel, otherwise cover.jpg in the media folder
+    const repoCover = ours.find(f => COVER_NAMES.includes(f.toLowerCase()));
+    let coverUrl = null;
+    if (stored.cover) coverUrl = stored.cover.startsWith('media/') ? `${MEDIA_FOLDER}/${encodeURIComponent(stored.cover.slice(6))}` : r2Url(stored.cover);
+    else if (repoCover) coverUrl = `${MEDIA_FOLDER}/${encodeURIComponent(repoCover)}`;
+    if (coverUrl) {
+      document.getElementById('heroBg').style.backgroundImage = `url("${coverUrl}")`;
       document.getElementById('hero').classList.add('has-cover');
     }
 
-    const pro = ours.filter(f => f !== cover)
-      .map(f => ({ url: `${MEDIA_FOLDER}/${encodeURIComponent(f)}`, name: f, type: typeOf(f) }))
-      .filter(x => x.type);
+    const pro = [
+      ...ours.filter(f => f !== repoCover)
+        .map(f => ({ key: 'media/' + f, url: `${MEDIA_FOLDER}/${encodeURIComponent(f)}`, name: f, type: typeOf(f) })),
+      ...stored.items.filter(o => o.key.startsWith('pro/'))
+        .map(o => ({ key: o.key, url: r2Url(o.key), name: cleanName(o.key), type: typeOf(cleanName(o.key)) }))
+    ].filter(x => x.type);
     groups.proFilms = pro.filter(x => x.type === 'video');
     groups.proPhotos = pro.filter(x => x.type === 'image');
-    groups.family = guests.map(g => {
-      const name = g.key.split('/').pop().replace(/^\d+-[a-z0-9]+-/, '');
-      return { url: '/r2/' + g.key.split('/').map(encodeURIComponent).join('/'), name, type: typeOf(name), by: g.by };
+    groups.family = stored.items.filter(o => o.key.startsWith('guests/')).map(o => {
+      const name = cleanName(o.key);
+      return { key: o.key, url: r2Url(o.key), name, type: typeOf(name), by: o.by };
     }).filter(x => x.type).reverse(); // newest first
     render();
+  }
+
+  // Tell the admin panel when a photo is opened or downloaded (once per photo per visit)
+  const tracked = new Set();
+  function trackEvent(kind, key) {
+    if (!key || tracked.has(kind + key)) return;
+    tracked.add(kind + key);
+    const body = JSON.stringify({ kind, key });
+    try {
+      if (!navigator.sendBeacon || !navigator.sendBeacon('/api/track', new Blob([body], { type: 'application/json' }))) {
+        fetch('/api/track', { method: 'POST', headers: { 'content-type': 'application/json' }, body, keepalive: true });
+      }
+    } catch (e) {}
   }
 
   const io = new IntersectionObserver(entries => {
@@ -568,6 +590,7 @@
     });
     const dl = document.getElementById('download');
     dl.href = f.url;
+    trackEvent('open', f.key);
     dl.setAttribute('download', f.name);
     lb.querySelector('.lb-prev').style.display = lb.querySelector('.lb-next').style.display = group.length > 1 ? '' : 'none';
   }
@@ -586,6 +609,7 @@
     document.body.style.overflow = '';
     document.body.classList.remove('lb-open');
   }
+  document.getElementById('download').addEventListener('click', () => { const f = group[idx]; if (f) trackEvent('download', f.key); });
   const step = d => { idx = (idx + d + group.length) % group.length; show(); };
 
   lb.querySelector('.lb-close').onclick = close;

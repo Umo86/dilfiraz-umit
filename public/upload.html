@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f3ee">
 <title>Share your photos · Dilfiraz &amp; Umit</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,6 +13,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: var(--bg); color: var(--ink); font-family: 'Jost', system-ui, sans-serif; font-weight: 300; -webkit-font-smoothing: antialiased; min-height: 100svh; }
   .wrap { max-width: 620px; margin: 0 auto; padding: 56px 24px 80px; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
   .back { color: var(--muted); text-decoration: none; font-size: 12px; letter-spacing: .22em; text-transform: uppercase; }
   .back:hover { color: var(--ink); }
   header { text-align: center; margin: 48px 0 40px; }
@@ -56,38 +58,48 @@
   .msg { text-align: center; margin-top: 20px; color: var(--muted); font-size: 15px; min-height: 22px; }
   .msg a { color: var(--ink); }
   #codeWrap { display: none; }
+
+  @media (max-width: 640px) {
+    .wrap { padding: calc(20px + env(safe-area-inset-top)) 16px calc(120px + env(safe-area-inset-bottom)); }
+    header { margin: 32px 0 28px; }
+    .drop { padding: 40px 16px; }
+    /* Upload button stays at the bottom of the screen, within thumb reach */
+    .btn { position: fixed; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); width: auto; margin: 0; z-index: 20;
+      box-shadow: 0 8px 24px rgba(0,0,0,.2); }
+    .msg { margin-top: 16px; }
+  }
 </style>
 </head>
-<body>
+<body data-title-key="upTitle">
 <div class="wrap">
-  <a class="back" href="/">← Back to gallery</a>
+  <div class="top"><a class="back" href="/" data-i18n="upBack">← Back to gallery</a><div class="lang-switch"></div></div>
 
   <header>
     <p class="kicker">06 · 12 · 2026</p>
-    <h1>Share your photos</h1>
-    <p>Took photos or videos at our engagement? Add them here and they will appear in our Family Photos.
-      <span class="tr">Çektiğiniz fotoğraf ve videoları buradan paylaşabilirsiniz.</span></p>
+    <h1 data-i18n="upTitle">Share your photos</h1>
+    <p data-i18n="upIntro">Took photos or videos at our engagement? Add them here and they will appear in our Family Photos.</p>
   </header>
 
-  <label class="field" for="by">Your name (optional)</label>
-  <input type="text" id="by" placeholder="e.g. Ayşe" maxlength="60" autocomplete="name">
+  <label class="field" for="by" data-i18n="upName">Your name (optional)</label>
+  <input type="text" id="by" placeholder="e.g. Ayşe" data-i18n-placeholder="upNamePh" maxlength="60" autocomplete="name">
 
   <div id="codeWrap">
-    <label class="field" for="code">Upload code</label>
-    <input type="text" id="code" placeholder="From your invitation" autocapitalize="off">
+    <label class="field" for="code" data-i18n="upCode">Upload code</label>
+    <input type="text" id="code" placeholder="From your invitation" data-i18n-placeholder="upCodePh" autocapitalize="off">
   </div>
 
   <label class="drop" id="drop">
     <input type="file" id="files" accept="image/*,video/*" multiple>
-    <div class="big">Choose photos &amp; videos</div>
-    <div class="small">or drag them here · any size</div>
+    <div class="big" data-i18n="upChoose">Choose photos &amp; videos</div>
+    <div class="small" data-i18n="upDrag">or drag them here · any size</div>
   </label>
 
   <div class="list" id="list"></div>
-  <button class="btn" id="go" disabled>Upload</button>
+  <button class="btn" id="go" disabled data-i18n="upBtn">Upload</button>
   <p class="msg" id="msg"></p>
 </div>
 
+<script src="/i18n.js"></script>
 <script>
   const PART_SIZE = 20 * 1024 * 1024; // 20 MB pieces
   const ALLOWED = /\.(jpe?g|png|gif|webp|avif|heic|heif|mp4|webm|mov|m4v)$/i;
@@ -183,7 +195,7 @@
       throw e;
     }
     item.done = true;
-    state.textContent = 'Done';
+    state.textContent = t('stDone');
     state.classList.add('done');
   }
 
@@ -194,26 +206,26 @@
     } catch (e) {}
 
     go.disabled = true;
-    msg.textContent = 'Uploading… please keep this page open.';
+    msg.textContent = t('upBusy');
     let failed = 0, needCode = false;
     for (const item of files.filter(x => !x.done)) {
       try { await uploadOne(item); }
       catch (e) {
         failed++;
         const s = item.row.querySelector('.state');
-        s.textContent = 'Failed';
+        s.textContent = t('stFail');
         s.className = 'state fail';
         if (e.message === 'code') { needCode = true; break; }
       }
     }
     if (needCode) {
-      msg.textContent = 'Please enter the upload code from your invitation, then try again.';
+      msg.textContent = t('upNeedCode');
       go.disabled = false;
     } else if (failed) {
-      msg.textContent = `${failed} file(s) didn't upload. Tap Upload to try again.`;
+      msg.textContent = t('upFailed', { n: failed });
       go.disabled = false;
     } else {
-      msg.innerHTML = 'Thank you! Teşekkürler ♡ <a href="/">See the gallery</a>';
+      msg.innerHTML = `${t('upDone')} <a href="/">${t('upSee')}</a>`;
     }
   });
 </script>

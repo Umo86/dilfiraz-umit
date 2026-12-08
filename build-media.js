@@ -1,15 +1,21 @@
-// Runs on Cloudflare Pages at each deploy: lists the media folder into media.json
+// Runs before each deploy: copies the media folder into public/media
+// and writes public/media.json listing the professional photos and videos.
 const fs = require('fs');
 const path = require('path');
 
-const dir = path.join(__dirname, 'media');
+const src = path.join(__dirname, 'media');
+const out = path.join(__dirname, 'public', 'media');
 const exts = /\.(jpe?g|png|gif|webp|avif|heic|mp4|webm|mov|m4v)$/i;
 
-const files = fs.existsSync(dir)
-  ? fs.readdirSync(dir)
+fs.rmSync(out, { recursive: true, force: true });
+fs.mkdirSync(out, { recursive: true });
+
+const files = fs.existsSync(src)
+  ? fs.readdirSync(src)
       .filter(f => exts.test(f))
       .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
   : [];
 
-fs.writeFileSync(path.join(__dirname, 'media.json'), JSON.stringify(files, null, 2));
-console.log(`media.json written with ${files.length} files`);
+for (const f of files) fs.copyFileSync(path.join(src, f), path.join(out, f));
+fs.writeFileSync(path.join(__dirname, 'public', 'media.json'), JSON.stringify(files, null, 2));
+console.log(`Copied ${files.length} media files and wrote public/media.json`);

@@ -16,25 +16,19 @@ The gallery picks them up automatically and shows them in file-name order, so to
 
 Open `index.html` and edit the `SETTINGS` block near the bottom (the date shown under the names), or the text in the header and footer.
 
-## Hosting (Cloudflare Pages)
+## Hosting (Cloudflare Worker)
 
-Cloudflare dashboard → Workers & Pages → Create → Pages → Connect to Git → pick `Umo86/dilfiraz-umit`, then:
+The site runs as the Cloudflare Worker `dilfiraz-umit` (https://dilfiraz-umit.umitdilfiraz.workers.dev), connected to this repo. Every push to `main` deploys automatically.
 
-- Production branch: `main`
-- Framework preset: None
-- Build command: `node build-media.js`
-- Build output directory: `/`
+- `public/` holds the pages (gallery and `/upload`).
+- `media/` holds the professional photos and videos; `build-media.js` copies them into `public/media` at deploy time.
+- `src/worker.js` handles guest uploads, which are stored in the R2 bucket `dilfiraz-umit-media`.
+- `wrangler.jsonc` is the Worker config.
 
-Every upload to the `media` folder triggers a redeploy (about a minute). Add a custom domain under the project's **Custom domains** tab.
-
-Cloudflare Pages also caps each file at 25 MB, so compress long videos first.
+Cloudflare caps each file in `media/` at 25 MB. Guest uploads have no size limit.
 
 ## Guest uploads
 
-Anyone can add photos and videos (any size) at `/upload`. They appear under **Family Photos**; files you put in the `media` folder appear under **Professional Photos**. Guest files go into the Cloudflare R2 bucket `dilfiraz-umit-media` and appear in the gallery straight away.
+Anyone can add photos and videos at `/upload`. They appear under **Family Photos**; files in `media/` appear under **Professional Photos**.
 
-**One-time setup:** Cloudflare dashboard → Workers & Pages → this project → Settings → Bindings → Add → R2 bucket. Variable name `MEDIA_BUCKET`, bucket `dilfiraz-umit-media`. Then redeploy (Deployments → ⋯ → Retry deployment).
-
-**Optional upload code:** Settings → Variables and secrets → add `UPLOAD_CODE` (e.g. `dilumit`). Guests then need that code to upload, which stops strangers posting. Viewing the gallery stays open.
-
-**Removing a guest upload:** R2 → `dilfiraz-umit-media` → `guests/` → delete the file.
+To remove a guest upload: R2 → `dilfiraz-umit-media` → `guests/` → delete the file.

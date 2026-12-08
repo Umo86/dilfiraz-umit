@@ -1,0 +1,17 @@
+{
+  "name": "dilfiraz-umit",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  // Runs before every deploy: copies /media into /public and writes the media list
+  "build": { "command": "node build-media.js" },
+  "assets": {
+    "directory": "public",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  }
+  // Guest uploads: uncomment once R2 is enabled on the account and the bucket exists
+  // "r2_buckets": [
+  //   { "binding": "MEDIA_BUCKET", "bucket_name": "dilfiraz-umit-media" }
+  // ]
+}

@@ -182,6 +182,14 @@ async function admin(request, env, path) {
     return json({ ok: true });
   }
 
+  if (path === '/api/admin/rename' && method === 'POST') {
+    const { key, name } = await request.json();
+    if (!/^(guests|pro)\//.test(key || '')) return err('Bad request.', 400);
+    const clean = String(name ?? '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    if (s) await s.setName(key, clean);
+    return json({ ok: true, name: clean });
+  }
+
   if (path === '/api/admin/cover' && method === 'POST') {
     const { key } = await request.json();
     if (key !== null && !/^(guests|pro|media)\//.test(key || '')) return err('Bad request.', 400);
@@ -196,12 +204,14 @@ async function admin(request, env, path) {
 
 async function listAll(env) {
   if (!env.MEDIA_BUCKET) return [];
+  const s = stats(env);
+  const renamed = s ? Object.fromEntries((await s.names()).map(r => [r.key, r.name])) : {};
   const items = [];
   let cursor;
   do {
     const page = await env.MEDIA_BUCKET.list({ cursor, include: ['customMetadata'] });
     for (const o of page.objects) {
-      items.push({ key: o.key, size: o.size, uploaded: o.uploaded, by: o.customMetadata?.by || '' });
+      items.push({ key: o.key, size: o.size, uploaded: o.uploaded, by: o.key in renamed ? renamed[o.key] : (o.customMetadata?.by || '') });
     }
     cursor = page.truncated ? page.cursor : undefined;
   } while (cursor);

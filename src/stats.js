@@ -13,6 +13,7 @@ export class Stats extends DurableObject {
       CREATE INDEX IF NOT EXISTS events_key ON events(key);
       CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT);
       CREATE TABLE IF NOT EXISTS fails (ip TEXT, ts INTEGER);
+      CREATE TABLE IF NOT EXISTS names (key TEXT PRIMARY KEY, name TEXT);
     `);
   }
 
@@ -57,7 +58,16 @@ export class Stats extends DurableObject {
     );
   }
 
-  forget(key) { this.sql.exec('DELETE FROM events WHERE key = ?', key); }
+  forget(key) {
+    this.sql.exec('DELETE FROM events WHERE key = ?', key);
+    this.sql.exec('DELETE FROM names WHERE key = ?', key);
+  }
+
+  // Names edited by the admin take priority over the name typed at upload
+  names() { return this.rows('SELECT key, name FROM names'); }
+  setName(key, name) {
+    this.sql.exec('INSERT INTO names (key, name) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET name = excluded.name', key, name);
+  }
 
   getMeta(k) { return this.one('SELECT v FROM meta WHERE k = ?', k).v ?? null; }
   setMeta(k, v) {

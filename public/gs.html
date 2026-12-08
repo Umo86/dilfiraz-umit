@@ -98,6 +98,14 @@
   .item .play span::after { content: ""; border-left: 10px solid #fff; border-top: 6px solid transparent; border-bottom: 6px solid transparent; margin-left: 3px; }
   .item .meta { padding: 12px 14px 4px; font-size: 13px; }
   .item .fname { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .byline { display: flex; align-items: center; gap: 6px; margin-top: 4px; min-height: 30px; font-size: 13px; }
+  .byline .byname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .byline .byname i { color: var(--muted); }
+  .byline .edit { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 3px 10px; font-size: 12px; color: var(--muted); flex: none; }
+  .byline .edit:hover { color: var(--ink); border-color: var(--gold); }
+  .byline .name-in { flex: 1; min-width: 0; padding: 6px 8px; border: 1px solid var(--gold); border-radius: 6px; font: inherit; font-size: 16px; outline: none; }
+  .byline .save, .byline .cancel { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 6px 10px; font-size: 12px; flex: none; }
+  .byline .save { background: var(--dark); color: #fff; border-color: var(--dark); }
   .item .small { color: var(--muted); font-size: 12px; margin-top: 2px; }
   .item .nums { display: flex; gap: 14px; padding: 8px 14px; font-size: 13px; }
   .item .nums b { font-weight: 500; }
@@ -355,7 +363,11 @@
           ${cover === i.key ? '<span class="badge cover">Cover</span>' : ''}
         </div>
         <div class="meta"><div class="fname" title="${esc(name)}">${esc(name)}</div>
-          <div class="small">${i.by ? 'by ' + esc(i.by) + ' · ' : ''}${info}</div></div>
+          ${i.repo ? '' : `<div class="byline" data-key="${esc(i.key)}">
+            <span class="byname">${i.by ? 'by ' + esc(i.by) : '<i>No name</i>'}</span>
+            <button class="edit" data-act="rename" data-key="${esc(i.key)}" title="Change name">✎ Edit</button>
+          </div>`}
+          <div class="small">${info}</div></div>
         <div class="nums"><span><b>${i.opens}</b> opened</span><span><b>${i.downloads}</b> downloaded</span></div>
         ${actions}
       </div>`;
@@ -374,6 +386,7 @@
   $('grid').addEventListener('click', async e => {
     const b = e.target.closest('button[data-act]'); if (!b) return;
     const key = b.dataset.key;
+    if (b.dataset.act === 'rename') return startRename(b.closest('.byline'), key);
     if (b.dataset.act === 'delete') {
       if (!b.classList.contains('confirm')) {
         b.classList.add('confirm'); b.textContent = 'Tap again to delete';
@@ -390,6 +403,26 @@
       catch (err) { toast(err.message); }
     }
   });
+
+  // Inline name editing: Enter or Save to keep, Esc or Cancel to undo
+  function startRename(line, key) {
+    const item = items.find(i => i.key === key);
+    line.innerHTML = `<input class="name-in" maxlength="60" placeholder="Name" value="${esc(item?.by || '')}">
+      <button class="save">Save</button><button class="cancel">Cancel</button>`;
+    const input = line.querySelector('input');
+    input.focus(); input.select();
+    const save = async () => {
+      try {
+        const r = await api('rename', { key, name: input.value });
+        if (item) item.by = r.name;
+        toast(r.name ? 'Name updated' : 'Name removed');
+      } catch (err) { toast(err.message); }
+      renderGrid();
+    };
+    line.querySelector('.save').onclick = save;
+    line.querySelector('.cancel').onclick = renderGrid;
+    input.onkeydown = e => { if (e.key === 'Enter') save(); if (e.key === 'Escape') renderGrid(); };
+  }
 
   // ---------- Professional uploads ----------
   const PART = 20 * 1024 * 1024;

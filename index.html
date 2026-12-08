@@ -3,413 +3,470 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dilfiraz &amp; Umit — Our Engagement</title>
-<meta name="description" content="Photos and videos from Dilfiraz and Umit's engagement.">
-<meta property="og:title" content="Dilfiraz & Umit — Our Engagement">
-<meta property="og:description" content="Photos and videos from our engagement.">
+<title>Dilfiraz &amp; Umit · 06.12.2026</title>
+<meta name="description" content="Photos and films from Dilfiraz and Umit's engagement, 6 December 2026.">
+<meta property="og:title" content="Dilfiraz & Umit · Engaged 06.12.2026">
+<meta property="og:description" content="Photos and films from our engagement.">
+<meta property="og:image" content="media/cover.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@300;400&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #faf6f1;
-    --ink: #2b2522;
-    --muted: #8a7d74;
-    --accent: #b08d57;
-    --line: #e7ddd2;
-    --card: #ffffff;
+    --bg: #f7f3ee;
+    --ink: #221d1a;
+    --muted: #8c8079;
+    --gold: #a8875a;
+    --line: #e4dbd1;
+    --dark: #16120f;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
   body {
     background: var(--bg);
     color: var(--ink);
     font-family: 'Jost', system-ui, sans-serif;
     font-weight: 300;
-    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
   }
+  .serif { font-family: 'Cormorant Garamond', Georgia, serif; }
 
-  /* Hero */
+  /* ---------- Hero ---------- */
   .hero {
-    min-height: 78vh;
+    position: relative;
+    height: 100svh;
+    min-height: 560px;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    overflow: hidden;
+    color: var(--ink);
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    transform: scale(1.06);
+    animation: drift 18s ease-out forwards;
+  }
+  .hero.has-cover { color: #fff; }
+  .hero.has-cover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,.15) 0%, rgba(0,0,0,.35) 60%, rgba(0,0,0,.55) 100%);
+  }
+  @keyframes drift { to { transform: scale(1); } }
+
+  .hero-content { position: relative; z-index: 2; padding: 24px; }
+  .kicker {
+    font-size: 12px;
+    letter-spacing: .42em;
+    text-transform: uppercase;
+    opacity: .85;
+  }
+  .kicker .tr { display: block; margin-top: 8px; letter-spacing: .3em; opacity: .7; }
+  .names {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: clamp(64px, 13vw, 168px);
+    line-height: .9;
+    margin: 36px 0 32px;
+    letter-spacing: -.01em;
+  }
+  .names em {
+    display: block;
+    font-style: italic;
+    font-size: .38em;
+    color: var(--gold);
+    margin: 14px 0;
+  }
+  .hero.has-cover .names em { color: #e8d3ae; }
+  .date {
+    display: inline-flex;
+    align-items: center;
+    gap: 18px;
+    font-size: 15px;
+    letter-spacing: .38em;
+  }
+  .date::before, .date::after {
+    content: "";
+    width: 48px;
+    height: 1px;
+    background: currentColor;
+    opacity: .5;
+  }
+  .scroll-cue {
+    position: absolute;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    color: inherit;
+    text-decoration: none;
+    font-size: 11px;
+    letter-spacing: .3em;
+    text-transform: uppercase;
+    opacity: .75;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 64px 24px;
-    position: relative;
+    gap: 12px;
   }
-  .eyebrow {
-    letter-spacing: .32em;
-    text-transform: uppercase;
-    font-size: 12px;
-    color: var(--accent);
-    font-weight: 500;
-  }
-  h1 {
-    font-family: 'Cormorant Garamond', serif;
-    font-weight: 400;
-    font-size: clamp(56px, 11vw, 128px);
-    line-height: 1;
-    margin: 28px 0 20px;
-  }
-  h1 .amp {
-    font-style: italic;
-    color: var(--accent);
-    display: block;
-    font-size: .55em;
-    margin: 6px 0;
-  }
-  .date {
-    font-family: 'Cormorant Garamond', serif;
-    font-style: italic;
-    font-size: 22px;
-    color: var(--muted);
-  }
-  .divider {
+  .scroll-cue span {
     width: 1px;
-    height: 64px;
-    background: var(--accent);
-    margin-top: 40px;
-    opacity: .6;
+    height: 40px;
+    background: currentColor;
+    animation: cue 2.2s ease-in-out infinite;
+    transform-origin: top;
   }
-  .scroll {
-    margin-top: 16px;
-    font-size: 12px;
-    letter-spacing: .2em;
-    text-transform: uppercase;
+  @keyframes cue { 0%,100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+
+  /* ---------- Nav ---------- */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(247,243,238,.88);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  nav .inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  nav .mark { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-style: italic; }
+  nav .links { display: flex; gap: 28px; }
+  nav a {
     color: var(--muted);
     text-decoration: none;
+    font-size: 12px;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    transition: color .2s;
   }
+  nav a:hover { color: var(--ink); }
 
-  /* Gallery */
-  .gallery-section { max-width: 1280px; margin: 0 auto; padding: 0 20px 96px; }
-  .gallery-head {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px;
-    justify-content: space-between;
-    align-items: end;
-    border-bottom: 1px solid var(--line);
-    padding-bottom: 16px;
-    margin-bottom: 28px;
-  }
-  h2 {
+  /* ---------- Sections ---------- */
+  section { max-width: 1320px; margin: 0 auto; padding: 96px 24px 24px; }
+  .section-head { text-align: center; margin-bottom: 48px; }
+  .section-head .num { color: var(--gold); font-size: 12px; letter-spacing: .3em; }
+  .section-head h2 {
     font-family: 'Cormorant Garamond', serif;
-    font-weight: 400;
-    font-size: 40px;
+    font-weight: 300;
+    font-size: clamp(42px, 6vw, 64px);
+    margin-top: 10px;
   }
-  .filters { display: flex; gap: 8px; }
-  .filters button {
-    background: none;
-    border: 1px solid var(--line);
-    color: var(--muted);
-    padding: 8px 18px;
-    border-radius: 999px;
-    font: inherit;
-    font-size: 14px;
-    cursor: pointer;
-    transition: all .2s;
-  }
-  .filters button.active, .filters button:hover {
-    border-color: var(--accent);
-    color: var(--ink);
-    background: #fff;
-  }
+  .section-head p { color: var(--muted); margin-top: 6px; font-size: 15px; }
 
-  .grid { columns: 3 300px; column-gap: 14px; }
-  .item {
-    break-inside: avoid;
-    margin-bottom: 14px;
+  /* Films */
+  .films {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr));
+    gap: 20px;
+  }
+  .film {
     position: relative;
-    cursor: zoom-in;
+    aspect-ratio: 16/9;
+    background: var(--dark);
     overflow: hidden;
-    border-radius: 4px;
-    background: var(--line);
+    cursor: pointer;
+    border-radius: 2px;
   }
-  .item img, .item video {
-    width: 100%;
-    display: block;
-    transition: transform .5s ease;
-  }
-  .item:hover img, .item:hover video { transform: scale(1.03); }
-  .item .play {
+  .film video { width: 100%; height: 100%; object-fit: cover; opacity: .9; transition: transform .8s ease, opacity .4s; }
+  .film:hover video { transform: scale(1.03); opacity: 1; }
+  .film .play {
     position: absolute;
     inset: 0;
     display: grid;
     place-items: center;
-    pointer-events: none;
   }
-  .item .play span {
-    width: 58px; height: 58px;
+  .film .play span {
+    width: 72px; height: 72px;
+    border: 1px solid rgba(255,255,255,.8);
     border-radius: 50%;
-    background: rgba(255,255,255,.85);
     display: grid;
     place-items: center;
+    backdrop-filter: blur(4px);
+    background: rgba(255,255,255,.08);
+    transition: background .3s;
   }
-  .item .play span::after {
+  .film:hover .play span { background: rgba(255,255,255,.22); }
+  .film .play span::after {
     content: "";
-    border-left: 16px solid var(--ink);
-    border-top: 10px solid transparent;
-    border-bottom: 10px solid transparent;
+    border-left: 14px solid #fff;
+    border-top: 9px solid transparent;
+    border-bottom: 9px solid transparent;
     margin-left: 4px;
   }
 
+  /* Photos */
+  .photos { columns: 3 320px; column-gap: 12px; }
+  .photo {
+    break-inside: avoid;
+    margin-bottom: 12px;
+    overflow: hidden;
+    cursor: zoom-in;
+    background: var(--line);
+    border-radius: 2px;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity .8s ease, transform .8s ease;
+  }
+  .photo.in { opacity: 1; transform: none; }
+  .photo img { width: 100%; display: block; transition: transform .8s ease; }
+  .photo:hover img { transform: scale(1.03); }
+
   .empty {
     text-align: center;
-    padding: 80px 20px;
     color: var(--muted);
-  }
-  .empty p:first-child {
+    padding: 40px 0 20px;
     font-family: 'Cormorant Garamond', serif;
     font-style: italic;
-    font-size: 28px;
-    color: var(--ink);
-    margin-bottom: 8px;
+    font-size: 22px;
   }
 
-  /* Lightbox */
+  /* ---------- Footer ---------- */
+  footer {
+    margin-top: 96px;
+    background: var(--dark);
+    color: #e9e1d8;
+    text-align: center;
+    padding: 88px 24px;
+  }
+  footer .big {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: clamp(36px, 5vw, 56px);
+  }
+  footer .big em { color: #d6bb8e; }
+  footer p { margin-top: 14px; color: #a69a90; font-size: 14px; letter-spacing: .08em; }
+
+  /* ---------- Lightbox ---------- */
   .lightbox {
     position: fixed;
     inset: 0;
-    background: rgba(20,16,14,.95);
+    background: rgba(14,11,9,.97);
     display: none;
     align-items: center;
     justify-content: center;
-    z-index: 50;
+    z-index: 100;
   }
-  .lightbox.open { display: flex; }
-  .lightbox .stage {
-    max-width: 92vw;
-    max-height: 86vh;
-    display: flex;
-  }
-  .lightbox img, .lightbox video {
-    max-width: 92vw;
-    max-height: 86vh;
-    object-fit: contain;
-  }
+  .lightbox.open { display: flex; animation: fade .25s ease; }
+  @keyframes fade { from { opacity: 0; } }
+  .lightbox img, .lightbox video { max-width: 92vw; max-height: 84vh; object-fit: contain; }
   .lb-btn {
     position: absolute;
     background: none;
     border: none;
     color: #fff;
-    font-size: 36px;
     cursor: pointer;
-    padding: 16px;
-    opacity: .75;
+    opacity: .7;
     font-family: 'Jost', sans-serif;
     font-weight: 300;
+    transition: opacity .2s;
   }
   .lb-btn:hover { opacity: 1; }
-  .lb-close { top: 8px; right: 12px; }
-  .lb-prev { left: 8px; top: 50%; transform: translateY(-50%); }
-  .lb-next { right: 8px; top: 50%; transform: translateY(-50%); }
+  .lb-close { top: 18px; right: 24px; font-size: 13px; letter-spacing: .25em; text-transform: uppercase; }
+  .lb-prev, .lb-next { top: 50%; transform: translateY(-50%); font-size: 44px; padding: 20px; }
+  .lb-prev { left: 4px; }
+  .lb-next { right: 4px; }
   .lb-bar {
     position: absolute;
-    bottom: 16px;
+    bottom: 20px;
     left: 0; right: 0;
     display: flex;
     justify-content: center;
-    gap: 24px;
-    color: rgba(255,255,255,.7);
-    font-size: 13px;
-    letter-spacing: .08em;
+    gap: 32px;
+    color: rgba(255,255,255,.6);
+    font-size: 12px;
+    letter-spacing: .2em;
+    text-transform: uppercase;
   }
-  .lb-bar a { color: rgba(255,255,255,.85); }
+  .lb-bar a { color: rgba(255,255,255,.85); text-decoration: none; border-bottom: 1px solid rgba(255,255,255,.3); }
 
-  footer {
-    text-align: center;
-    padding: 48px 20px 64px;
-    border-top: 1px solid var(--line);
-    color: var(--muted);
-    font-size: 14px;
-  }
-  footer .names {
-    font-family: 'Cormorant Garamond', serif;
-    font-style: italic;
-    font-size: 24px;
-    color: var(--ink);
-    margin-bottom: 4px;
-  }
-
-  @media (max-width: 600px) {
-    .grid { columns: 2 140px; column-gap: 8px; }
-    .item { margin-bottom: 8px; }
-    .lb-prev, .lb-next { font-size: 28px; padding: 8px; }
+  @media (max-width: 640px) {
+    nav .links { gap: 18px; }
+    section { padding-top: 72px; }
+    .photos { columns: 2 140px; column-gap: 6px; }
+    .photo { margin-bottom: 6px; }
+    .lb-prev, .lb-next { font-size: 32px; padding: 10px; }
   }
 </style>
 </head>
 <body>
 
-<header class="hero">
-  <p class="eyebrow">We're engaged</p>
-  <h1>Dilfiraz<span class="amp">&amp;</span>Umit</h1>
-  <p class="date" id="date"></p>
-  <div class="divider"></div>
-  <a class="scroll" href="#gallery">See the photos</a>
+<header class="hero" id="hero">
+  <div class="hero-bg" id="heroBg"></div>
+  <div class="hero-content">
+    <p class="kicker">We're engaged<span class="tr">Nişanlandık</span></p>
+    <h1 class="names">Dilfiraz<em>&amp;</em>Umit</h1>
+    <p class="date">06 · 12 · 2026</p>
+  </div>
+  <a class="scroll-cue" href="#films">Scroll<span></span></a>
 </header>
 
-<main class="gallery-section" id="gallery">
-  <div class="gallery-head">
-    <h2>Our moments</h2>
-    <div class="filters" role="tablist">
-      <button class="active" data-filter="all">All</button>
-      <button data-filter="image">Photos</button>
-      <button data-filter="video">Videos</button>
+<nav>
+  <div class="inner">
+    <div class="mark">D &amp; U</div>
+    <div class="links">
+      <a href="#films" id="navFilms">Films</a>
+      <a href="#photos">Photos</a>
     </div>
   </div>
-  <div class="grid" id="grid"></div>
-  <div class="empty" id="empty" hidden>
-    <p>Photos are on their way</p>
-    <p>Check back soon.</p>
+</nav>
+
+<section id="films">
+  <div class="section-head">
+    <div class="num">I</div>
+    <h2>The Films</h2>
+    <p>Moments in motion</p>
   </div>
-</main>
+  <div class="films" id="filmGrid"></div>
+</section>
+
+<section id="photos">
+  <div class="section-head">
+    <div class="num" id="photoNum">II</div>
+    <h2>The Photographs</h2>
+    <p>6 December 2026</p>
+  </div>
+  <div class="photos" id="photoGrid"></div>
+  <p class="empty" id="empty" hidden>Photos are on their way.</p>
+</section>
 
 <footer>
-  <p class="names">Dilfiraz &amp; Umit</p>
-  <p>Thank you for celebrating with us.</p>
+  <div class="big">Dilfiraz <em>&amp;</em> Umit</div>
+  <p>Thank you for celebrating with us · Bizimle kutladığınız için teşekkürler</p>
 </footer>
 
 <div class="lightbox" id="lightbox" aria-hidden="true">
-  <button class="lb-btn lb-close" aria-label="Close">&times;</button>
-  <button class="lb-btn lb-prev" aria-label="Previous">&#8249;</button>
-  <div class="stage" id="stage"></div>
-  <button class="lb-btn lb-next" aria-label="Next">&#8250;</button>
+  <button class="lb-btn lb-close">Close ✕</button>
+  <button class="lb-btn lb-prev" aria-label="Previous">‹</button>
+  <div id="stage"></div>
+  <button class="lb-btn lb-next" aria-label="Next">›</button>
   <div class="lb-bar"><span id="counter"></span><a id="download" download>Download</a></div>
 </div>
 
 <script>
-  // ---- Settings you can change ----
-  const SETTINGS = {
-    date: "December 2026",          // shown under your names
-    githubUser: "Umo86",
-    githubRepo: "dilfiraz-umit",
-    branch: "main",
-    mediaFolder: "media"
-  };
-  // ---------------------------------
+  // Put a photo named cover.jpg in the media folder to use it as the big opening image.
+  const MEDIA_FOLDER = 'media';
+  const COVER_NAMES = ['cover.jpg', 'cover.jpeg', 'cover.png', 'cover.webp'];
+  const IMAGE = /\.(jpe?g|png|gif|webp|avif|heic)$/i;
+  const VIDEO = /\.(mp4|webm|mov|m4v)$/i;
 
-  document.getElementById('date').textContent = SETTINGS.date;
+  let photos = [], films = [], group = [], idx = 0;
+  const src = name => `${MEDIA_FOLDER}/${encodeURIComponent(name)}`;
 
-  const IMAGE_EXT = ['jpg','jpeg','png','gif','webp','avif','heic'];
-  const VIDEO_EXT = ['mp4','webm','mov','m4v'];
-  const typeOf = name => {
-    const ext = name.split('.').pop().toLowerCase();
-    if (IMAGE_EXT.includes(ext)) return 'image';
-    if (VIDEO_EXT.includes(ext)) return 'video';
-    return null;
-  };
-
-  let media = [];
-  let visible = [];
-  let current = 0;
-
-  // 1) Try media.json (works on any host). 2) Otherwise list the media folder via GitHub.
-  async function loadMedia() {
+  async function load() {
+    let files = [];
     try {
-      const res = await fetch('media.json', { cache: 'no-store' });
-      if (res.ok) {
-        const list = await res.json();
-        if (Array.isArray(list) && list.length) {
-          return list.map(f => typeof f === 'string' ? { src: SETTINGS.mediaFolder + '/' + f, name: f } : f)
-                     .map(f => ({ ...f, type: f.type || typeOf(f.name || f.src) }))
-                     .filter(f => f.type);
-        }
-      }
+      const r = await fetch('media.json', { cache: 'no-store' });
+      if (r.ok) files = await r.json();
     } catch (e) {}
 
-    try {
-      const url = `https://api.github.com/repos/${SETTINGS.githubUser}/${SETTINGS.githubRepo}/contents/${SETTINGS.mediaFolder}?ref=${SETTINGS.branch}`;
-      const res = await fetch(url);
-      if (res.ok) {
-        const files = await res.json();
-        return files
-          .filter(f => f.type === 'file' && typeOf(f.name))
-          .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
-          .map(f => ({ src: SETTINGS.mediaFolder + '/' + encodeURIComponent(f.name), name: f.name, type: typeOf(f.name) }));
-      }
-    } catch (e) {}
-    return [];
+    const cover = files.find(f => COVER_NAMES.includes(f.toLowerCase()));
+    if (cover) {
+      document.getElementById('heroBg').style.backgroundImage = `url("${src(cover)}")`;
+      document.getElementById('hero').classList.add('has-cover');
+    }
+
+    photos = files.filter(f => IMAGE.test(f) && f !== cover);
+    films  = files.filter(f => VIDEO.test(f));
+    render();
   }
 
-  function render(filter) {
-    const grid = document.getElementById('grid');
-    grid.innerHTML = '';
-    visible = media.filter(m => filter === 'all' || m.type === filter);
-    document.getElementById('empty').hidden = visible.length > 0;
+  function render() {
+    // Films
+    const filmGrid = document.getElementById('filmGrid');
+    if (!films.length) {
+      document.getElementById('films').remove();
+      document.getElementById('navFilms').remove();
+      document.querySelector('.scroll-cue').href = '#photos';
+      document.getElementById('photoNum').textContent = 'I';
+    } else {
+      films.forEach((f, i) => {
+        const el = document.createElement('div');
+        el.className = 'film';
+        el.innerHTML = `<video src="${src(f)}#t=0.5" muted playsinline preload="metadata"></video><div class="play"><span></span></div>`;
+        el.onclick = () => open('video', i);
+        filmGrid.appendChild(el);
+      });
+    }
 
-    visible.forEach((m, i) => {
+    // Photos
+    const photoGrid = document.getElementById('photoGrid');
+    document.getElementById('empty').hidden = photos.length > 0;
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -40px 0px' });
+    photos.forEach((f, i) => {
       const el = document.createElement('div');
-      el.className = 'item';
-      if (m.type === 'image') {
-        el.innerHTML = `<img src="${m.src}" alt="" loading="lazy">`;
-      } else {
-        el.innerHTML = `<video src="${m.src}#t=0.1" muted playsinline preload="metadata"></video><div class="play"><span></span></div>`;
-      }
-      el.addEventListener('click', () => openLightbox(i));
-      grid.appendChild(el);
+      el.className = 'photo';
+      el.innerHTML = `<img src="${src(f)}" alt="" loading="lazy">`;
+      el.onclick = () => open('image', i);
+      photoGrid.appendChild(el);
+      io.observe(el);
     });
   }
 
+  // Lightbox
   const lb = document.getElementById('lightbox');
   const stage = document.getElementById('stage');
+  let type = 'image';
 
-  function showItem() {
-    const m = visible[current];
-    stage.innerHTML = m.type === 'image'
-      ? `<img src="${m.src}" alt="">`
-      : `<video src="${m.src}" controls autoplay playsinline></video>`;
-    document.getElementById('counter').textContent = `${current + 1} / ${visible.length}`;
+  function show() {
+    const f = group[idx];
+    stage.innerHTML = type === 'image'
+      ? `<img src="${src(f)}" alt="">`
+      : `<video src="${src(f)}" controls autoplay playsinline></video>`;
+    document.getElementById('counter').textContent = `${idx + 1} / ${group.length}`;
     const dl = document.getElementById('download');
-    dl.href = m.src;
-    dl.setAttribute('download', m.name || '');
+    dl.href = src(f);
+    dl.setAttribute('download', f);
+    lb.querySelector('.lb-prev').style.display = lb.querySelector('.lb-next').style.display = group.length > 1 ? '' : 'none';
   }
-  function openLightbox(i) {
-    current = i;
-    showItem();
+  function open(t, i) {
+    type = t; group = t === 'image' ? photos : films; idx = i;
+    show();
     lb.classList.add('open');
     lb.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
   }
-  function closeLightbox() {
+  function close() {
     lb.classList.remove('open');
     lb.setAttribute('aria-hidden', 'true');
     stage.innerHTML = '';
     document.body.style.overflow = '';
   }
-  const step = d => { current = (current + d + visible.length) % visible.length; showItem(); };
+  const step = d => { idx = (idx + d + group.length) % group.length; show(); };
 
-  lb.querySelector('.lb-close').onclick = closeLightbox;
-  lb.querySelector('.lb-prev').onclick = () => step(-1);
-  lb.querySelector('.lb-next').onclick = () => step(1);
-  lb.addEventListener('click', e => { if (e.target === lb) closeLightbox(); });
+  lb.querySelector('.lb-close').onclick = close;
+  lb.querySelector('.lb-prev').onclick = e => { e.stopPropagation(); step(-1); };
+  lb.querySelector('.lb-next').onclick = e => { e.stopPropagation(); step(1); };
+  lb.addEventListener('click', e => { if (e.target === lb) close(); });
   document.addEventListener('keydown', e => {
     if (!lb.classList.contains('open')) return;
-    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'Escape') close();
     if (e.key === 'ArrowLeft') step(-1);
     if (e.key === 'ArrowRight') step(1);
   });
-
-  // Swipe on phones
-  let touchX = null;
-  lb.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; }, { passive: true });
+  let tx = null;
+  lb.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
   lb.addEventListener('touchend', e => {
-    if (touchX === null) return;
-    const dx = e.changedTouches[0].clientX - touchX;
+    if (tx === null) return;
+    const dx = e.changedTouches[0].clientX - tx;
     if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
-    touchX = null;
+    tx = null;
   });
 
-  document.querySelectorAll('.filters button').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.filters button').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      render(btn.dataset.filter);
-    });
-  });
-
-  loadMedia().then(list => { media = list; render('all'); });
+  load();
 </script>
 </body>
 </html>

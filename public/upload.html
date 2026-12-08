@@ -55,6 +55,11 @@
     background: var(--dark); color: #f3ece3; font: inherit; font-size: 13px; letter-spacing: .28em; text-transform: uppercase; cursor: pointer;
   }
   .btn:disabled { opacity: .4; cursor: default; }
+  .overall { display: flex; align-items: center; gap: 14px; margin-top: 24px; }
+  .overall .track { flex: 1; height: 4px; background: var(--line); border-radius: 4px; overflow: hidden; }
+  .overall .track i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .25s; }
+  .overall .pct { font-size: 14px; letter-spacing: .06em; min-width: 44px; text-align: right; font-variant-numeric: tabular-nums; }
+  .state { font-variant-numeric: tabular-nums; }
   .msg { text-align: center; margin-top: 20px; color: var(--muted); font-size: 15px; min-height: 22px; }
   .msg a { color: var(--ink); }
   #codeWrap { display: none; }
@@ -95,6 +100,7 @@
   </label>
 
   <div class="list" id="list"></div>
+  <div class="overall" id="overall" hidden><div class="track"><i></i></div><span class="pct">0%</span></div>
   <button class="btn" id="go" disabled data-i18n="upBtn">Upload</button>
   <p class="msg" id="msg"></p>
 </div>
@@ -160,6 +166,39 @@
     return data;
   }
 
+  // Sends one piece with real byte-by-byte progress
+  function putPart(chunk, query, onProgress) {
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('PUT', `/api/upload?action=part${query}`);
+      xhr.setRequestHeader('x-upload-code', codeInput.value.trim());
+      xhr.upload.onprogress = e => { if (e.lengthComputable) onProgress(e.loaded); };
+      xhr.onload = () => {
+        let data = {};
+        try { data = JSON.parse(xhr.responseText); } catch (e) {}
+        if (xhr.status === 401) {
+          try { localStorage.setItem('du_needs_code', '1'); } catch (e) {}
+          document.getElementById('codeWrap').style.display = 'block';
+          return reject(new Error('code'));
+        }
+        if (xhr.status < 200 || xhr.status >= 300) return reject(new Error(data.error || 'Upload failed'));
+        resolve(data);
+      };
+      xhr.onerror = () => reject(new Error('Network error'));
+      xhr.send(chunk);
+    });
+  }
+
+  // Overall progress across every file in this batch
+  let batchTotal = 0, batchSent = 0;
+  const overall = document.getElementById('overall');
+  function showOverall(extra = 0) {
+    const pct = batchTotal ? Math.min(100, Math.floor(((batchSent + extra) / batchTotal) * 100)) : 0;
+    overall.querySelector('i').style.width = pct + '%';
+    overall.querySelector('.pct').textContent = pct + '%';
+    go.textContent = `${t('upBtn')} · ${pct}%`;
+  }
+
   async function uploadOne(item) {
     const { file, row } = item;
     const bar = row.querySelector('.bar i');
@@ -175,9 +214,16 @@
       for (let i = 0; i < total; i++) {
         const chunk = file.slice(i * PART_SIZE, (i + 1) * PART_SIZE);
         let part, tries = 0;
+        const before = i * PART_SIZE;
         while (true) {
           try {
-            part = await api('part', chunk, `&key=${encodeURIComponent(key)}&uploadId=${encodeURIComponent(uploadId)}&part=${i + 1}`);
+            part = await putPart(chunk, `&key=${encodeURIComponent(key)}&uploadId=${encodeURIComponent(uploadId)}&part=${i + 1}`, loaded => {
+              const done = before + loaded;
+              const pct = Math.min(99, Math.floor((done / file.size) * 100));
+              bar.style.width = pct + '%';
+              state.textContent = pct + '%';
+              showOverall(done);
+            });
             break;
           } catch (e) {
             if (e.message === 'code' || ++tries >= 3) throw e;
@@ -185,9 +231,6 @@
           }
         }
         parts.push(part);
-        const pct = Math.round(((i + 1) / total) * 100);
-        bar.style.width = pct + '%';
-        state.textContent = pct + '%';
       }
       await api('complete', { key, uploadId, parts });
     } catch (e) {
@@ -195,6 +238,9 @@
       throw e;
     }
     item.done = true;
+    batchSent += file.size;
+    showOverall();
+    bar.style.width = '100%';
     state.textContent = t('stDone');
     state.classList.add('done');
   }
@@ -207,17 +253,25 @@
 
     go.disabled = true;
     msg.textContent = t('upBusy');
+    const todo = files.filter(x => !x.done);
+    batchTotal = todo.reduce((n, x) => n + x.file.size, 0);
+    batchSent = 0;
+    overall.hidden = false;
+    showOverall();
     let failed = 0, needCode = false;
-    for (const item of files.filter(x => !x.done)) {
+    for (const item of todo) {
       try { await uploadOne(item); }
       catch (e) {
         failed++;
+        batchTotal -= item.file.size;
         const s = item.row.querySelector('.state');
         s.textContent = t('stFail');
         s.className = 'state fail';
         if (e.message === 'code') { needCode = true; break; }
       }
     }
+    if (!failed) showOverall();
+    go.textContent = t('upBtn');
     if (needCode) {
       msg.textContent = t('upNeedCode');
       go.disabled = false;

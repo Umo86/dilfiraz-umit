@@ -1,13 +1,13 @@
 // Cloudflare Worker for dilfirazumit.com
 //   Public:
-//     GET  /api/media             -> guest + professional files stored in R2, and the chosen cover
+//     GET  /api/media             -> guest + professional files stored in R2
 //     *    /api/upload?action=..  -> chunked upload (start / part / complete / abort)
 //     GET  /r2/<key>              -> a stored file, with range support so videos can seek
 //     POST /api/track             -> records a photo being opened or downloaded
 //   Admin (/gs, password in the ADMIN_PASSWORD secret):
 //     POST /api/admin/login | /api/admin/logout
 //     GET  /api/admin/stats | /api/admin/media
-//     POST /api/admin/delete | /api/admin/cover
+//     POST /api/admin/delete | /api/admin/rename
 // Everything else is served from the static files in /public.
 
 export { Stats } from './stats.js';
@@ -276,9 +276,7 @@ async function admin(request, env, path) {
     const objects = await listAll(env);
     const counts = s ? await s.perKey() : [];
     const byKey = Object.fromEntries(counts.map(c => [c.key, c]));
-    const cover = s ? await s.getMeta('cover') : null;
     return json({
-      cover,
       items: objects.map(o => ({
         ...o,
         opens: byKey[o.key]?.opens || 0,
@@ -293,10 +291,7 @@ async function admin(request, env, path) {
     const { key } = await request.json();
     if (!/^(guests|pro)\//.test(key || '')) return err('Only uploaded files can be deleted here.', 400);
     await env.MEDIA_BUCKET.delete(key);
-    if (s) {
-      await s.forget(key);
-      if ((await s.getMeta('cover')) === key) await s.setMeta('cover', null);
-    }
+    if (s) await s.forget(key);
     return json({ ok: true });
   }
 
@@ -306,13 +301,6 @@ async function admin(request, env, path) {
     const clean = String(name ?? '').replace(/\s+/g, ' ').trim().slice(0, 60);
     if (s) await s.setName(key, clean);
     return json({ ok: true, name: clean });
-  }
-
-  if (path === '/api/admin/cover' && method === 'POST') {
-    const { key } = await request.json();
-    if (key !== null && !/^(guests|pro|media)\//.test(key || '')) return err('Bad request.', 400);
-    if (s) await s.setMeta('cover', key);
-    return json({ ok: true });
   }
 
   return err('Not found.', 404);
@@ -339,9 +327,7 @@ async function listAll(env) {
 
 async function listMedia(env) {
   const items = await listAll(env);
-  const s = stats(env);
-  const cover = s ? await s.getMeta('cover') : null;
-  return json({ items, cover }, { 'cache-control': 'no-store' });
+  return json({ items }, { 'cache-control': 'no-store' });
 }
 
 async function upload(request, env, url) {

@@ -9,7 +9,6 @@
 <meta name="description" content="Photos and films from Dilfiraz and Umit's engagement, 6 December 2026.">
 <meta property="og:title" content="Dilfiraz & Umit · Engaged 06.12.2026">
 <meta property="og:description" content="Photos and films from our engagement.">
-<meta property="og:image" content="media/cover.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@300;400&display=swap" rel="stylesheet">
@@ -45,22 +44,6 @@
     overflow: hidden;
     color: var(--ink);
   }
-  .hero-bg {
-    position: absolute;
-    inset: 0;
-    background-size: cover;
-    background-position: center;
-    transform: scale(1.06);
-    animation: drift 18s ease-out forwards;
-  }
-  .hero.has-cover { color: #fff; }
-  .hero.has-cover::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgba(0,0,0,.15) 0%, rgba(0,0,0,.35) 60%, rgba(0,0,0,.55) 100%);
-  }
-  @keyframes drift { to { transform: scale(1); } }
 
   .hero-content { position: relative; z-index: 2; padding: 72px 24px 24px; margin: auto 0; }
   .kicker {
@@ -85,7 +68,6 @@
     color: var(--gold);
     margin: 14px 0;
   }
-  .hero.has-cover .names em { color: #e8d3ae; }
   .date {
     display: inline-flex;
     align-items: center;
@@ -399,7 +381,6 @@
 <body data-title-key="title">
 
 <header class="hero" id="hero">
-  <div class="hero-bg" id="heroBg"></div>
   <div class="lang-switch hero-lang"></div>
   <div class="hero-content">
     <p class="kicker" data-i18n="engaged">We're engaged</p>
@@ -469,9 +450,7 @@
 
 <script src="/i18n.js"></script>
 <script>
-  // Put a photo named cover.jpg in the media folder to use it as the big opening image.
   const MEDIA_FOLDER = 'media';
-  const COVER_NAMES = ['cover.jpg', 'cover.jpeg', 'cover.png', 'cover.webp'];
   const IMAGE = /\.(jpe?g|png|gif|webp|avif|heic)$/i;
   const VIDEO = /\.(mp4|webm|mov|m4v)$/i;
 
@@ -496,18 +475,8 @@
     const r2Url = key => '/r2/' + key.split('/').map(encodeURIComponent).join('/');
     const cleanName = key => key.split('/').pop().replace(/^\d+-[a-z0-9]+-/, '');
 
-    // Cover: the one chosen in the admin panel, otherwise cover.jpg in the media folder
-    const repoCover = ours.find(f => COVER_NAMES.includes(f.toLowerCase()));
-    let coverUrl = null;
-    if (stored.cover) coverUrl = stored.cover.startsWith('media/') ? `${MEDIA_FOLDER}/${encodeURIComponent(stored.cover.slice(6))}` : r2Url(stored.cover);
-    else if (repoCover) coverUrl = `${MEDIA_FOLDER}/${encodeURIComponent(repoCover)}`;
-    if (coverUrl) {
-      document.getElementById('heroBg').style.backgroundImage = `url("${coverUrl}")`;
-      document.getElementById('hero').classList.add('has-cover');
-    }
-
     const pro = [
-      ...ours.filter(f => f !== repoCover)
+      ...ours
         .map(f => ({ key: 'media/' + f, url: `${MEDIA_FOLDER}/${encodeURIComponent(f)}`, name: f, type: typeOf(f) })),
       ...stored.items.filter(o => o.key.startsWith('pro/'))
         .map(o => ({ key: o.key, url: r2Url(o.key), name: cleanName(o.key), type: typeOf(cleanName(o.key)) }))

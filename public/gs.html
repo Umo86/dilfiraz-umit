@@ -329,6 +329,11 @@
         <input type="file" id="proFiles" accept="image/*,video/*" multiple hidden>
       </label>
     </div>
+    <div class="toolbar">
+      <button class="btn-gold" type="button" id="pickFolder">+ Add professional photo folder</button>
+      <input type="file" id="proFolder" webkitdirectory multiple hidden>
+      <small>Includes photos in subfolders. Extract ZIP files first. Videos can be added separately above.</small>
+    </div>
     <div class="upbox" id="upbox" hidden></div>
     <div class="grid" id="grid"></div>
     <p class="empty-note" id="gridEmpty" hidden>Nothing here yet.</p>
@@ -680,16 +685,44 @@
       x.send(chunk);
     });
   }
-  $('proFiles').addEventListener('change', async e => {
+  function folderPhotos(selected) {
+    return selected.filter(f => f.size > 0 && IMG.test(f.name) &&
+      !f.webkitRelativePath.split('/').some(part => part.startsWith('.') || part === '__MACOSX'));
+  }
+  const folderInput = $('proFolder');
+  $('pickFolder').parentElement.hidden = !('webkitdirectory' in folderInput);
+  $('pickFolder').addEventListener('click', () => folderInput.click());
+  folderInput.addEventListener('change', e => {
+    const files = folderPhotos([...e.target.files]);
+    e.target.value = '';
+    if (!files.length) return toast('No supported photos in this folder.');
+    if (confirm('Publish ' + files.length + ' photos from this folder and its subfolders to Professional Photos? Anyone who visits the site can see them.')) uploadBatch(files);
+  });
+  $('proFiles').addEventListener('change', e => {
     const files = [...e.target.files].filter(f => IMG.test(f.name) || VID.test(f.name) || /^(image|video)\//.test(f.type));
     e.target.value = '';
-    if (!files.length) return;
+    uploadBatch(files);
+  });
+  async function uploadBatch(files) {
+    if (!files.length || $('proFiles').disabled) return;
+    const controls = [$('proFiles'), $('pickFolder'), folderInput];
+    controls.forEach(el => el.disabled = true);
+    try { await sendBatch(files); }
+    catch (error) { toast(error.message || 'Please refresh the media list.'); }
+    finally { controls.forEach(el => el.disabled = false); }
+  }
+  async function sendBatch(files) {
     const box = $('upbox'); box.hidden = false;
     box.innerHTML = files.map((f, i) => `<div class="row"><span class="name">${esc(f.name)}</span><span class="track"><i id="t${i}"></i></span><span class="pct" id="p${i}">0%</span></div>`).join('');
+    const summary = document.createElement('p');
+    box.prepend(summary);
     let ok = 0;
     for (const [i, f] of files.entries()) {
+      summary.textContent = 'Uploading ' + (i + 1) + ' of ' + files.length + ' · Keep this tab open.';
+      let pending;
       try {
         const { key, uploadId } = await up('start', { name: f.name, type: f.type, section: 'pro' });
+        pending = { key, uploadId };
         const parts = [];
         const n = Math.max(1, Math.ceil(f.size / PART));
         for (let k = 0; k < n; k++) {
@@ -702,13 +735,18 @@
         await up('complete', { key, uploadId, parts });
         $('t' + i).style.width = '100%'; $('p' + i).textContent = 'Done';
         ok++;
-      } catch (err) { $('p' + i).textContent = 'Failed'; }
+      } catch (err) {
+        if (pending) await up('abort', pending).catch(() => {});
+        $('p' + i).textContent = 'Failed';
+        $('p' + i).title = err.message;
+      }
     }
-    toast(`${ok} of ${files.length} uploaded`);
+    summary.textContent = ok + ' of ' + files.length + ' uploaded';
+    toast(summary.textContent);
+    if (ok === files.length) box.hidden = true;
     await loadMedia();
     loadStats().catch(() => {});
-    setTimeout(() => { box.hidden = true; }, 3000);
-  });
+  }
 
   start();
   // Keep the numbers fresh while the page is open

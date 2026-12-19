@@ -25,6 +25,7 @@ export default {
     const method = request.method;
 
     try {
+      if (path === '/engagement.mp4' && (method === 'GET' || method === 'HEAD')) return serveFilm(request, env);
       if (path === '/api/media' && method === 'GET') return listMedia(env);
       if (path === '/api/upload') return upload(request, env, url);
       if (path === '/api/track' && method === 'POST') return track(request, env);
@@ -437,3 +438,45 @@ function guessType(name) {
 
 const json = (d, extra = {}) => new Response(JSON.stringify(d), { headers: { 'content-type': 'application/json', ...extra } });
 const err = (msg, status) => new Response(JSON.stringify({ error: msg }), { status, headers: { 'content-type': 'application/json' } });
+
+// The build stores the fast-start MP4 in static assets below the per-file limit.
+async function serveFilm(request, env) {
+  const size = 39499539;
+  const chunk = 20 * 1024 * 1024;
+  const range = request.headers.get('range');
+  const match = range && /^bytes=(\d*)-(\d*)$/i.exec(range.trim());
+  let start = 0, end = size - 1;
+  if (match) {
+    start = match[1] ? Number(match[1]) : Math.max(0, size - Number(match[2]));
+    if (match[1] && match[2]) end = Math.min(end, Number(match[2]));
+    if (start > end) return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + size } });
+  }
+  const headers = new Headers({
+    'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes',
+    'Cache-Control': 'public, max-age=86400, no-transform',
+    'Content-Length': String(end - start + 1)
+  });
+  if (match) headers.set('Content-Range', 'bytes ' + start + '-' + end + '/' + size);
+  const init = { status: match ? 206 : 200, headers };
+  if (request.method === 'HEAD') return new Response(null, init);
+  const stream = new FixedLengthStream(end - start + 1);
+  async function send() {
+    for (let i = Math.floor(start / chunk); i <= Math.floor(end / chunk); i++) {
+      const lo = Math.max(0, start - i * chunk);
+      const hi = Math.min(chunk - 1, end - i * chunk);
+      const part = await env.ASSETS.fetch(new Request(new URL('/engagement-film/' + i + '.bin', request.url), {
+        headers: { Range: 'bytes=' + lo + '-' + hi }
+      }));
+      if (part.status === 206 || (part.status === 200 && !lo && hi + 1 === Math.min(chunk, size - i * chunk))) {
+        await part.body.pipeTo(stream.writable, { preventClose: true });
+      } else if (part.status === 200) {
+        const bytes = new Uint8Array(await part.arrayBuffer());
+        const writer = stream.writable.getWriter();
+        try { await writer.write(bytes.subarray(lo, hi + 1)); } finally { writer.releaseLock(); }
+      } else throw new Error('Film segment unavailable');
+    }
+    await stream.writable.close();
+  }
+  send().catch(e => stream.writable.abort(e).catch(() => {}));
+  return new Response(stream.readable, init);
+}

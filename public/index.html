@@ -161,6 +161,26 @@
   /* Films */
   .engagement-film { max-width: 960px; margin: 0 auto 32px; scroll-margin-top: 90px; }
   .engagement-film iframe, .engagement-film video { display: block; width: 100%; aspect-ratio: 16/9; border: 0; background: var(--dark); }
+  .film-stage { position: relative; container-type: inline-size; }
+  .film-cover {
+    position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1;
+    color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+    font: inherit; cursor: pointer;
+  }
+  .film-cover:not([hidden]) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3cqw; }
+  .film-cover::before { content: ""; position: absolute; inset: 1.6cqw; border: 1px solid var(--gold); opacity: .58; }
+  .film-cover:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .film-cover .date { font-size: clamp(9px, 1.5cqw, 15px); gap: 2cqw; }
+  .film-cover .date::before, .film-cover .date::after { width: 6cqw; background: var(--gold); }
+  .film-couple { font-size: 10cqw; font-weight: 300; line-height: 1; white-space: nowrap; }
+  .film-couple em { font-size: .55em; color: var(--gold); vertical-align: .12em; }
+  .film-cover .kicker { font-size: clamp(9px, 1.7cqw, 16px); letter-spacing: .32em; }
+  .film-play {
+    display: grid; place-items: center; width: clamp(38px, 9cqw, 80px); aspect-ratio: 1;
+    border: 1px solid var(--gold); color: var(--ink); border-radius: 50%; margin-top: 1cqw;
+  }
+  .film-play::after { content: ""; border: 1.3cqw solid transparent; border-right: 0; border-left: 2.1cqw solid currentColor; margin-left: .5cqw; }
+  .film-cover:is(:hover, :focus-visible) .film-play { color: var(--bg); background: var(--ink); }
   .engagement-film figcaption { text-align: center; padding: 12px 0; }
   .engagement-film strong { font-size: 26px; font-weight: 400; }
   .engagement-film [lang] { display: none; }
@@ -418,9 +438,17 @@
     <p data-i18n="proSub">6 December 2026</p>
   </div>
   <figure class="engagement-film" id="film">
-    <iframe src="https://drive.google.com/file/d/1y1KPWoHwyH4_hzrQRc72864yYWCRMsgy/preview"
+    <div class="film-stage">
+      <iframe src="https://drive.google.com/file/d/1y1KPWoHwyH4_hzrQRc72864yYWCRMsgy/preview"
       title="Dilfiraz &amp; Umit · 06.12.2026" loading="lazy"
       allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+      <button type="button" class="film-cover" aria-label="Play Dilfiraz and Umit Engagement Video">
+        <span class="date">06 · 12 · 2026</span>
+        <span class="film-couple serif">Dilfiraz <em>and</em> Umit</span>
+        <span class="kicker">Engagement Video</span>
+        <span class="film-play" aria-hidden="true"></span>
+      </button>
+    </div>
     <figcaption>
       <strong class="serif"><span lang="en">Our engagement film</span><span lang="tr">Nişan filmimiz</span><span lang="fr">Le film de nos fiançailles</span></strong>
     </figcaption>
@@ -475,6 +503,18 @@
   const groups = { proFilms: [], proPhotos: [], family: [] };
   const typeOf = n => IMAGE.test(n) ? 'image' : VIDEO.test(n) ? 'video' : null;
 
+  const cover = document.querySelector('#film .film-cover');
+  const filmFrame = document.querySelector('#film iframe');
+  filmFrame.inert = true;
+  cover.addEventListener('click', () => {
+    cover.hidden = true;
+    filmFrame.inert = false;
+    const film = document.querySelector('#film video') || filmFrame;
+    film.inert = false;
+    film.focus();
+    if (film !== filmFrame) film.play().catch(() => { /* Native controls remain available. */ });
+  });
+
   async function load() {
     let ours = [], stored = { items: [], cover: null };
     try {
@@ -501,16 +541,18 @@
     // Prefer the smaller film once it is in the professional media library.
     const featured = stored.items.find(o => o.key.startsWith('pro/') &&
       o.size === 126424210 && cleanName(o.key).toLowerCase() === 'engagment-_1.mp4');
-    if (featured) {
+    if (featured && !cover.hidden) {
       const frame = document.querySelector('#film iframe');
       const player = document.createElement('video');
       player.controls = true;
+      player.inert = true;
       player.playsInline = true;
       player.preload = 'metadata';
       player.title = frame.title;
       player.src = r2Url(featured.key);
       player.addEventListener('play', () => trackEvent('open', featured.key), { once: true });
       player.addEventListener('error', () => player.replaceWith(frame), { once: true });
+      player.addEventListener('ended', () => { player.inert = true; cover.hidden = false; cover.focus(); });
       frame.replaceWith(player);
     }
     groups.proFilms = pro.filter(x => x.type === 'video' && x.key !== featured?.key);

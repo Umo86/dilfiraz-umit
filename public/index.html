@@ -160,10 +160,9 @@
 
   /* Films */
   .engagement-film { max-width: 960px; margin: 0 auto 32px; scroll-margin-top: 90px; }
-  .engagement-film iframe { display: block; width: 100%; aspect-ratio: 16/9; border: 0; background: var(--dark); }
-  .engagement-film figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 0; }
+  .engagement-film iframe, .engagement-film video { display: block; width: 100%; aspect-ratio: 16/9; border: 0; background: var(--dark); }
+  .engagement-film figcaption { text-align: center; padding: 12px 0; }
   .engagement-film strong { font-size: 26px; font-weight: 400; }
-  .engagement-film a { color: var(--ink); font-size: 15px; text-underline-offset: 4px; text-decoration-color: var(--gold); }
   .engagement-film [lang] { display: none; }
   html:lang(tr) .engagement-film [lang="tr"],
   html:lang(fr) .engagement-film [lang="fr"],
@@ -424,7 +423,6 @@
       allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
     <figcaption>
       <strong class="serif"><span lang="en">Our engagement film</span><span lang="tr">Nişan filmimiz</span><span lang="fr">Le film de nos fiançailles</span></strong>
-      <a href="https://drive.google.com/file/d/1y1KPWoHwyH4_hzrQRc72864yYWCRMsgy/view?usp=drive_link" target="_blank" rel="noopener noreferrer"><span lang="en">Watch on Google Drive</span><span lang="tr">Google Drive’da izle</span><span lang="fr">Voir sur Google Drive</span> ↗</a>
     </figcaption>
   </figure>
   <div class="films" id="proFilms"></div>
@@ -500,7 +498,22 @@
       ...stored.items.filter(o => o.key.startsWith('pro/'))
         .map(o => ({ key: o.key, url: r2Url(o.key), name: cleanName(o.key), type: typeOf(cleanName(o.key)) }))
     ].filter(x => x.type);
-    groups.proFilms = pro.filter(x => x.type === 'video');
+    // Prefer the smaller film once it is in the professional media library.
+    const featured = stored.items.find(o => o.key.startsWith('pro/') &&
+      o.size === 126424210 && cleanName(o.key).toLowerCase() === 'engagment-_1.mp4');
+    if (featured) {
+      const frame = document.querySelector('#film iframe');
+      const player = document.createElement('video');
+      player.controls = true;
+      player.playsInline = true;
+      player.preload = 'metadata';
+      player.title = frame.title;
+      player.src = r2Url(featured.key);
+      player.addEventListener('play', () => trackEvent('open', featured.key), { once: true });
+      player.addEventListener('error', () => player.replaceWith(frame), { once: true });
+      frame.replaceWith(player);
+    }
+    groups.proFilms = pro.filter(x => x.type === 'video' && x.key !== featured?.key);
     groups.proPhotos = pro.filter(x => x.type === 'image');
     groups.family = stored.items.filter(o => o.key.startsWith('guests/')).map(o => {
       const name = cleanName(o.key);
@@ -555,7 +568,7 @@
 
     const pp = document.getElementById('proPhotos');
     groups.proPhotos.forEach((x, i) => pp.appendChild(tile(x, 'proPhotos', i)));
-    document.getElementById('proEmpty').hidden = groups.proFilms.length + groups.proPhotos.length > 0;
+    document.getElementById('proEmpty').hidden = !!featured || groups.proFilms.length + groups.proPhotos.length > 0;
 
     const fg = document.getElementById('famGrid');
     groups.family.forEach((x, i) => fg.appendChild(tile(x, 'family', i)));

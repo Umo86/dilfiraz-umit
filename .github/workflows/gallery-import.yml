@@ -1,0 +1,23 @@
+name: Check gallery sources
+on:
+  push:
+    branches: [gallery/drive-import]
+permissions: {}
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check public files and live gallery
+        run: |
+          python -m pip install -q gdown
+          python - <<'PY'
+          import gdown, requests, collections, os
+          for url in ['https://dilfiraz-umit.umitdilfiraz.workers.dev/api/media','https://drive.usercontent.google.com/download?id=1y1KPWoHwyH4_hzrQRc72864yYWCRMsgy&export=download&confirm=t']:
+              with requests.get(url,stream=True,headers={'Range':'bytes=0-511'},timeout=20) as r:
+                  print(r.status_code,r.headers.get('content-type'),r.headers.get('content-range'))
+                  if 'json' in r.headers.get('content-type',''):
+                      print('Pro:',[(o['key'],o['size']) for o in r.json()['items'] if o['key'].startswith('pro/')][:10])
+          files=gdown.download_folder(url='https://drive.google.com/drive/folders/1OXeJpPbcWJvS2vx7q8JEYzsrcwhGOdpy',skip_download=True,quiet=True)
+          print(len(files),collections.Counter(os.path.splitext(f.path)[1] for f in files))
+          PY

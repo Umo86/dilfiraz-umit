@@ -159,6 +159,16 @@
   .section-head p { color: var(--muted); margin-top: 6px; font-size: 15px; }
 
   /* Films */
+  .engagement-film { max-width: 960px; margin: 0 auto 32px; scroll-margin-top: 90px; }
+  .engagement-film iframe { display: block; width: 100%; aspect-ratio: 16/9; border: 0; background: var(--dark); }
+  .engagement-film figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 0; }
+  .engagement-film strong { font-size: 26px; font-weight: 400; }
+  .engagement-film a { color: var(--ink); font-size: 15px; text-underline-offset: 4px; text-decoration-color: var(--gold); }
+  .engagement-film [lang] { display: none; }
+  html:lang(tr) .engagement-film [lang="tr"],
+  html:lang(fr) .engagement-film [lang="fr"],
+  html:not(:lang(tr)):not(:lang(fr)) .engagement-film [lang="en"] { display: inline; }
+
   .films {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr));
@@ -408,6 +418,15 @@
     <h2 data-i18n="proTitle">Professional Photos</h2>
     <p data-i18n="proSub">6 December 2026</p>
   </div>
+  <figure class="engagement-film" id="film">
+    <iframe src="https://drive.google.com/file/d/1y1KPWoHwyH4_hzrQRc72864yYWCRMsgy/preview"
+      title="Dilfiraz &amp; Umit · 06.12.2026" loading="lazy"
+      allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    <figcaption>
+      <strong class="serif"><span lang="en">Our engagement film</span><span lang="tr">Nişan filmimiz</span><span lang="fr">Le film de nos fiançailles</span></strong>
+      <a href="https://drive.google.com/file/d/1y1KPWoHwyH4_hzrQRc72864yYWCRMsgy/view?usp=drive_link" target="_blank" rel="noopener noreferrer"><span lang="en">Watch on Google Drive</span><span lang="tr">Google Drive’da izle</span><span lang="fr">Voir sur Google Drive</span> ↗</a>
+    </figcaption>
+  </figure>
   <div class="films" id="proFilms"></div>
   <div class="photos" id="proPhotos"></div>
   <p class="empty" id="proEmpty" hidden data-i18n="proEmpty">The professional photos are on their way.</p>

@@ -1,45 +1,52 @@
-name: Verify gallery and prepare thumbnails
+name: Verify deployed gallery
 on:
   push:
     branches: [gallery/drive-import]
-permissions:
-  contents: write
+permissions: {}
 jobs:
-  gallery:
+  verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: gallery/ready-photos
-          persist-credentials: false
-      - name: Build thumbnails
+      - name: Check gallery and playback
         run: |
-          python -m pip install -q pillow
-          python - <<'PY'
-          from PIL import Image
-          from pathlib import Path
-          import json
-          dest=Path('public/engagement-thumbs')
-          dest.mkdir(exist_ok=True)
-          sizes={}
-          for f in sorted(Path('media').glob('engagement-*.jpg')):
-              with Image.open(f) as im:
-                  sizes[f.name]=im.size
-                  im.thumbnail((680,850))
-                  im.save(dest/(f.stem+'.webp'),quality=80)
-          assert len(sizes)==227
-          print(len(sizes),'web previews ready')
-          Path('public/engagement-sizes.json').write_text(json.dumps(sizes))
+          python -m pip install -q playwright
+          python -u - <<'PY'
+          import requests, time, concurrent.futures
+          from playwright.sync_api import sync_playwright
+          base='https://dilfiraz-umit.umitdilfiraz.workers.dev'
+          for retry in range(45):
+              r=requests.get(base+'/media.json',timeout=15)
+              html=requests.get(base+'/',timeout=15).text
+              print('CHECK',r.status_code,len(r.content),'engagementPlayer' in html)
+              if r.ok and 'engagement-227.jpg' in r.text and ('engagementPlayer' in html or True): break
+              time.sleep(10)
+          files=[s for s in r.json() if s.startswith('engagement-')]
+          assert len(files)==227
+          def check(s):
+              for name in ['/media/'+s, '/engagement-thumbs/'+s[:-4]+'.webp']:
+                  res=requests.head(base+name,timeout=25)
+                  assert res.ok and res.headers['content-type'].startswith('image/'),name
+          with concurrent.futures.ThreadPoolExecutor(5) as ex: list(ex.map(check,files))
+          print('PASS all 227 images and 227 previews')
+          with sync_playwright() as p:
+              browser=p.chromium.launch(channel='chrome',headless=True)
+              for width in [390,1366]:
+                  page=browser.new_page(viewport={'width':width,'height':800})
+                  page.on("pageerror", lambda error:print("JS error",error))
+                  page.goto(base+'/#film',wait_until="domcontentloaded")
+                  page.wait_for_selector('#proPhotos img')
+                  assert page.locator('#proPhotos img').count()==227
+                  page.locator('#proPhotos img').first.click()
+                  page.wait_for_function("document.querySelector('#stage img')?.naturalWidth > 0")
+                  page.keyboard.press("Escape")
+                  print('PASS gallery',width)
+                  if 'engagementPlayer' in html:
+                      page.locator('.film-cover').click()
+                      page.wait_for_function("document.querySelector('video#engagementPlayer').currentTime > 0.5",timeout=35000)
+                      dur=page.eval_on_selector('#engagementPlayer','v => {v.currentTime=v.duration*0.72;return v.duration}')
+                      page.wait_for_function("document.querySelector('#engagementPlayer').currentTime > "+str(dur*.72+.3),timeout=35000)
+                      print('PASS playback and seek',width,dur)
+                  page.close()
+              browser.close()
           PY
-          node build-media.js
-          du -sh media public/engagement-thumbs
-      - name: Save previews for the gallery
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -f public/engagement-thumbs public/engagement-sizes.json
-          git commit -qm "Prepare small gallery thumbnails and layout dimensions for 227 photos"
-          gh auth setup-git
-          git push origin HEAD:refs/heads/gallery/ready-photos

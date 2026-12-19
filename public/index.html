@@ -500,6 +500,7 @@
   const VIDEO = /\.(mp4|webm|mov|m4v)$/i;
 
   let group = [], idx = 0;
+  let photoSizes = {};
   const groups = { proFilms: [], proPhotos: [], family: [] };
   const typeOf = n => IMAGE.test(n) ? 'image' : VIDEO.test(n) ? 'video' : null;
 
@@ -520,6 +521,8 @@
     try {
       const r = await fetch('media.json', { cache: 'no-store' });
       if (r.ok) ours = await r.json();
+      const sizes = await fetch('/engagement-sizes.json');
+      if (sizes.ok) photoSizes = await sizes.json();
     } catch (e) {}
     try {
       const r = await fetch('/api/media', { cache: 'no-store' });
@@ -588,9 +591,19 @@
       el.innerHTML = `<video src="${item.url}#t=0.5" muted playsinline preload="metadata"></video><div class="play"><span></span></div>`;
     } else {
       el.className = 'photo';
+      const preview = item.key.startsWith('media/') && photoSizes[item.name]
+        ? '/engagement-thumbs/' + item.name.replace(/\.jpg$/, '.webp') : null;
       el.innerHTML = item.type === 'image'
-        ? `<img src="${item.url}" alt="" loading="lazy">`
+        ? `<img src="${preview || item.url}" alt="" loading="lazy">`
         : `<video src="${item.url}#t=0.5" muted playsinline preload="metadata"></video><div class="play small"><span></span></div>`;
+      if (preview) {
+        const img = el.querySelector('img');
+        [img.width, img.height] = photoSizes[item.name];
+        img.style.height = 'auto';
+        img.alt = 'Dilfiraz & Umit · ' + (i + 1);
+        img.decoding = 'async';
+        img.onerror = () => { img.onerror = null; img.src = item.url; };
+      }
       if (item.by) {
         const c = document.createElement('div');
         c.className = 'by';

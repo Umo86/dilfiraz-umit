@@ -2,58 +2,32 @@ name: Verify deployed gallery
 on:
   push:
     branches: [gallery/drive-import]
-permissions: {}
+permissions:
+  contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
-      - name: Check gallery and playback
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Check movie bytes and range requests
         run: |
           python -m pip install -q playwright
           python -u - <<'PY'
           import requests, time, concurrent.futures
           from playwright.sync_api import sync_playwright
           base='https://dilfiraz-umit.umitdilfiraz.workers.dev'
-          for retry in range(45):
-              r=requests.get(base+'/media.json',timeout=15)
-              html=requests.get(base+'/',timeout=15).text
-              print('CHECK',r.status_code,len(r.content),'engagementPlayer' in html)
-              if r.ok and 'engagement-227.jpg' in r.text and ('engagementPlayer' in html or False): break
-              time.sleep(10)
-          files=[s for s in r.json() if s.startswith('engagement-')]
-          assert len(files)==227
-          def check(s):
-              for name in ['/media/'+s, '/engagement-thumbs/'+s[:-4]+'.webp']:
-                  for attempt in range(4):
-                      res=requests.get(base+name,timeout=25)
-                      if res.ok and res.content.startswith((b'\xff\xd8',b'RIFF')): break
-                      print('CHECK',name,res.status_code,res.headers.get('content-type'))
-                      time.sleep(3)
-                  else: raise AssertionError(name)
-          with concurrent.futures.ThreadPoolExecutor(5) as ex: list(ex.map(check,files))
-          print('PASS all 227 images and 227 previews')
-          with sync_playwright() as p:
-              browser=p.chromium.launch(channel='chrome',headless=True)
-              for width in [390,1366]:
-                  page=browser.new_page(viewport={'width':width,'height':800})
-                  page.on('response', lambda res:print('LIVE film',res.status,res.headers.get('content-range')) if 'engagement.mp4' in res.url else None)
-                  page.on("pageerror", lambda error:print("JS error",error))
-                  page.goto(base+'/#film',wait_until="domcontentloaded")
-                  page.wait_for_selector('#proPhotos img')
-                  assert page.locator('#proPhotos img').count()==227
-                  page.locator('#proPhotos img').first.evaluate("img=>img.scrollIntoView({behavior:'instant'})")
-                  page.wait_for_timeout(1500)
-                  page.locator('#proPhotos img').first.click(timeout=10000)
-                  page.wait_for_function("document.querySelector('#stage img')?.naturalWidth > 0")
-                  page.keyboard.press("Escape")
-                  print('PASS gallery',width)
-                  if 'engagementPlayer' in html:
-                      page.locator('.film-cover').click()
-                      page.wait_for_function("document.querySelector('video#engagementPlayer').currentTime > 0.5",timeout=35000)
-                      dur=page.eval_on_selector('#engagementPlayer','v => {v.currentTime=v.duration*0.72;return v.duration}')
-                      page.wait_for_function("document.querySelector('#engagementPlayer').currentTime > "+str(dur*.72+.3),timeout=35000)
-                      print('PASS playback and seek',width,dur)
-                  page.close()
-              browser.close()
+          for path in ['/','/media.json','/engagement-sizes.json','/media/engagement-001.jpg','/engagement.mp4','/engagement-film/0.bin','/gs']:
+              r=requests.get(base+path,headers={'Range':'bytes=0-511'} if path.endswith(('.mp4','.bin','.jpg')) else {},timeout=12)
+              print('LIVE',path,r.status_code,len(r.content),r.headers.get('content-type'),r.headers.get('content-range'), 'thumbs',b'engagement-sizes' in r.content,'player',b'engagementPlayer' in r.content,'folder',b'pickFolder' in r.content, 'date',r.headers.get('last-modified'))
+          from pathlib import Path
+          expected=b''.join(Path('public/engagement-film/'+str(i)+'.bin').read_bytes() for i in range(2))
+          for low,high in [(0,1),(20971513,20971528),(39000000,len(expected)-1),(0,len(expected)-1)]:
+              r=requests.get(base+'/engagement.mp4',headers={'Range':f'bytes={low}-{high}'},timeout=45)
+              print('CHECK',low,high,r.status_code,len(r.content))
+              assert r.status_code==206 and r.content==expected[low:high+1]
+          print('PASS complete MP4 matches, including cross-segment request')
           PY

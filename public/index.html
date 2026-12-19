@@ -160,7 +160,7 @@
 
   /* Films */
   .engagement-film { max-width: 960px; margin: 0 auto 32px; scroll-margin-top: 90px; }
-  .engagement-film iframe, .engagement-film video { display: block; width: 100%; aspect-ratio: 16/9; border: 0; background: var(--dark); }
+  .engagement-film video { display: block; width: 100%; aspect-ratio: 16/9; border: 0; background: var(--dark); }
   .film-stage { position: relative; container-type: inline-size; }
   .film-cover {
     position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1;
@@ -439,9 +439,7 @@
   </div>
   <figure class="engagement-film" id="film">
     <div class="film-stage">
-      <iframe src="https://drive.google.com/file/d/1y1KPWoHwyH4_hzrQRc72864yYWCRMsgy/preview"
-      title="Dilfiraz &amp; Umit · 06.12.2026" loading="lazy"
-      allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+      <video id="engagementPlayer" src="/engagement.mp4" controls playsinline preload="none" title="Dilfiraz and Umit Engagement Video" inert></video>
       <button type="button" class="film-cover" aria-label="Play Dilfiraz and Umit Engagement Video">
         <span class="date">06 · 12 · 2026</span>
         <span class="film-couple serif">Dilfiraz <em>and</em> Umit</span>
@@ -504,15 +502,18 @@
   const typeOf = n => IMAGE.test(n) ? 'image' : VIDEO.test(n) ? 'video' : null;
 
   const cover = document.querySelector('#film .film-cover');
-  const filmFrame = document.querySelector('#film iframe');
-  filmFrame.inert = true;
+  const film = document.getElementById('engagementPlayer');
   cover.addEventListener('click', () => {
     cover.hidden = true;
-    filmFrame.inert = false;
-    const film = document.querySelector('#film video') || filmFrame;
     film.inert = false;
     film.focus();
-    if (film !== filmFrame) film.play().catch(() => { /* Native controls remain available. */ });
+    film.play().catch(() => { /* Leave native controls available. */ });
+  });
+  film.addEventListener('play', () => trackEvent('open', 'engagement.mp4'), { once: true });
+  film.addEventListener('ended', () => {
+    film.inert = true;
+    cover.hidden = false;
+    cover.focus();
   });
 
   async function load() {
@@ -538,24 +539,7 @@
       ...stored.items.filter(o => o.key.startsWith('pro/'))
         .map(o => ({ key: o.key, url: r2Url(o.key), name: cleanName(o.key), type: typeOf(cleanName(o.key)) }))
     ].filter(x => x.type);
-    // Prefer the smaller film once it is in the professional media library.
-    const featured = stored.items.find(o => o.key.startsWith('pro/') &&
-      o.size === 126424210 && cleanName(o.key).toLowerCase() === 'engagment-_1.mp4');
-    if (featured && !cover.hidden) {
-      const frame = document.querySelector('#film iframe');
-      const player = document.createElement('video');
-      player.controls = true;
-      player.inert = true;
-      player.playsInline = true;
-      player.preload = 'metadata';
-      player.title = frame.title;
-      player.src = r2Url(featured.key);
-      player.addEventListener('play', () => trackEvent('open', featured.key), { once: true });
-      player.addEventListener('error', () => player.replaceWith(frame), { once: true });
-      player.addEventListener('ended', () => { player.inert = true; cover.hidden = false; cover.focus(); });
-      frame.replaceWith(player);
-    }
-    groups.proFilms = pro.filter(x => x.type === 'video' && x.key !== featured?.key);
+    groups.proFilms = pro.filter(x => x.type === 'video' && x.name.toLowerCase() !== 'engagment-_1.mp4');
     groups.proPhotos = pro.filter(x => x.type === 'image');
     groups.family = stored.items.filter(o => o.key.startsWith('guests/')).map(o => {
       const name = cleanName(o.key);
@@ -610,7 +594,7 @@
 
     const pp = document.getElementById('proPhotos');
     groups.proPhotos.forEach((x, i) => pp.appendChild(tile(x, 'proPhotos', i)));
-    document.getElementById('proEmpty').hidden = !!featured || groups.proFilms.length + groups.proPhotos.length > 0;
+    document.getElementById('proEmpty').hidden = groups.proFilms.length + groups.proPhotos.length > 0;
 
     const fg = document.getElementById('famGrid');
     groups.family.forEach((x, i) => fg.appendChild(tile(x, 'family', i)));

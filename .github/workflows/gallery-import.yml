@@ -1,81 +1,45 @@
-name: Prepare gallery
+name: Verify gallery and prepare thumbnails
 on:
   push:
     branches: [gallery/drive-import]
 permissions:
   contents: write
 jobs:
-  prepare:
+  gallery:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
-    strategy:
-      fail-fast: false
-      matrix:
-        kind: [photos, film]
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: gallery/ready-photos
           persist-credentials: false
-      - name: Prepare media
-        env:
-          KIND: ${{ matrix.kind }}
+      - name: Build thumbnails
         run: |
-          python -m pip install -q gdown pillow imageio-ffmpeg
-          python -u - <<'PY'
-          import os, gdown, requests, concurrent.futures, time, shutil, subprocess, imageio_ffmpeg, io
-          from PIL import Image,ImageOps
+          python -m pip install -q pillow
+          python - <<'PY'
+          from PIL import Image
           from pathlib import Path
-          if os.environ['KIND']=='photos':
-              files=sorted([f for f in gdown.download_folder(url='https://drive.google.com/drive/folders/1OXeJpPbcWJvS2vx7q8JEYzsrcwhGOdpy',skip_download=True,quiet=True) if f.path.lower().endswith('.jpg')],key=lambda f:f.path)
-              assert len(files)==227 and len({f.id for f in files})==227
-              Path('media').mkdir(exist_ok=True)
-              def save(pair):
-                  i,f=pair
-                  path=Path(f'media/engagement-{i:03}.jpg')
-                  for attempt in range(5):
-                      try:
-                          r=requests.get('https://drive.usercontent.google.com/download',params={'id':f.id,'export':'download','confirm':'t'},timeout=80)
-                          r.raise_for_status()
-                          with Image.open(io.BytesIO(r.content)) as im:
-                              im.draft('RGB',(2200,2200))
-                              im=ImageOps.exif_transpose(im).convert('RGB')
-                              im.thumbnail((2400,2400),Image.Resampling.LANCZOS)
-                              im.save(path,quality=88,optimize=True,progressive=True)
-                          with Image.open(path) as check: check.load()
-                          if i%10==0: print('Saved',i)
-                          return
-                      except Exception as ex:
-                          if attempt==4: raise
-                          time.sleep(3*2**attempt)
-              with concurrent.futures.ThreadPoolExecutor(5) as pool: list(pool.map(save,enumerate(files,1)))
-              print('Verified 227 photos')
-          else:
-              with requests.get('https://drive.usercontent.google.com/download?id=1y1KPWoHwyH4_hzrQRc72864yYWCRMsgy&export=download&confirm=t',stream=True,timeout=120) as r:
-                  r.raise_for_status()
-                  with open('/tmp/full.mp4','wb') as f: shutil.copyfileobj(r.raw,f)
-              print('Downloaded',os.stat('/tmp/full.mp4').st_size)
-              assert os.stat('/tmp/full.mp4').st_size==2393453162
-              ff=imageio_ffmpeg.get_ffmpeg_exe()
-              subprocess.run([ff,'-hide_banner','-nostats','-i','/tmp/full.mp4','-map','0:v:0','-map','0:a:0?','-vf',"scale=w='min(1280,iw)':h=-2,fps=30,format=yuv420p",'-c:v','libx264','-preset','veryfast','-crf','23','-maxrate','3200k','-bufsize','6400k','-g','60','-c:a','aac','-b:a','128k','-movflags','+faststart','/tmp/film.mp4'],check=True)
-              subprocess.run([ff,'-v','error','-xerror','-i','/tmp/film.mp4','-f','null','-'],check=True)
-              dest=Path('public/engagement-film')
-              dest.mkdir(exist_ok=True)
-              with open('/tmp/film.mp4','rb') as f:
-                  i=0
-                  while buf:=f.read(20*1024**2):
-                      (dest/f'{i}.bin').write_bytes(buf)
-                      i+=1
-              print('Verified film',os.stat('/tmp/film.mp4').st_size,i)
+          import json
+          dest=Path('public/engagement-thumbs')
+          dest.mkdir(exist_ok=True)
+          sizes={}
+          for f in sorted(Path('media').glob('engagement-*.jpg')):
+              with Image.open(f) as im:
+                  sizes[f.name]=im.size
+                  im.thumbnail((680,850))
+                  im.save(dest/(f.stem+'.webp'),quality=80)
+          assert len(sizes)==227
+          print(len(sizes),'web previews ready')
+          Path('public/engagement-sizes.json').write_text(json.dumps(sizes))
           PY
-      - name: Save for review
+          node build-media.js
+          du -sh media public/engagement-thumbs
+      - name: Save previews for the gallery
         env:
           GH_TOKEN: ${{ github.token }}
-          KIND: ${{ matrix.kind }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          if [ "$KIND" = photos ]; then git add -f media/engagement-*.jpg; else git add -f public/engagement-film/*.bin; fi
-          git commit -qm "Prepare verified engagement $KIND"
+          git add -f public/engagement-thumbs public/engagement-sizes.json
+          git commit -qm "Prepare small gallery thumbnails and layout dimensions for 227 photos"
           gh auth setup-git
-          git push origin HEAD:refs/heads/gallery/ready-$KIND
+          git push origin HEAD:refs/heads/gallery/ready-photos
